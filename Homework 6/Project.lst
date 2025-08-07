@@ -1,0 +1,1047 @@
+Microsoft (R) Macro Assembler Version 14.12.25830.2	    07/13/25 09:51:58
+Geometry Function					     Page 1 - 1
+
+
+				TITLE Geometry Functions
+
+				INCLUDE Irvine32.inc
+			      C ; Include file for Irvine32.lib             (Irvine32.inc)
+			      C 
+			      C ;OPTION CASEMAP:NONE		; optional: make identifiers case-sensitive
+			      C 
+			      C INCLUDE SmallWin.inc		; MS-Windows prototypes, structures, and constants
+			      C .NOLIST
+			      C .LIST
+			      C 
+			      C INCLUDE VirtualKeys.inc
+			      C ; VirtualKeys.inc
+			      C .NOLIST
+			      C .LIST
+			      C 
+			      C 
+			      C .NOLIST
+			      C .LIST
+			      C 
+
+ 00000000			.data
+				; input prompts
+ 00000000 57 6F 75 6C 64	valuePrompt BYTE "Would you like to find the (1) AREA or (2) PERIMETER? Enter the number:",0
+	   20 79 6F 75 20
+	   6C 69 6B 65 20
+	   74 6F 20 66 69
+	   6E 64 20 74 68
+	   65 20 28 31 29
+	   20 41 52 45 41
+	   20 6F 72 20 28
+	   32 29 20 50 45
+	   52 49 4D 45 54
+	   45 52 3F 20 45
+	   6E 74 65 72 20
+	   74 68 65 20 6E
+	   75 6D 62 65 72
+	   3A 00
+ 00000048 49 73 20 74 68	shapePrompt BYTE "Is the shape a (1) RECTANGLE, (2) TRIANGLE, or (3) CIRCLE? Enter the number:",0
+	   65 20 73 68 61
+	   70 65 20 61 20
+	   28 31 29 20 52
+	   45 43 54 41 4E
+	   47 4C 45 2C 20
+	   28 32 29 20 54
+	   52 49 41 4E 47
+	   4C 45 2C 20 6F
+	   72 20 28 33 29
+	   20 43 49 52 43
+	   4C 45 3F 20 45
+	   6E 74 65 72 20
+	   74 68 65 20 6E
+	   75 6D 62 65 72
+	   3A 00
+ 00000095 57 68 61 74 20	rectLengthPrompt BYTE "What is the length of the rectangle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 6C 65 6E
+	   67 74 68 20 6F
+	   66 20 74 68 65
+	   20 72 65 63 74
+	   61 6E 67 6C 65
+	   3F 20 45 6E 74
+	   65 72 20 74 68
+	   65 20 6E 75 6D
+	   62 65 72 3A 00
+ 000000CC 57 68 61 74 20	rectWidthPrompt BYTE "What is the width of the rectagle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 77 69 64
+	   74 68 20 6F 66
+	   20 74 68 65 20
+	   72 65 63 74 61
+	   67 6C 65 3F 20
+	   45 6E 74 65 72
+	   20 74 68 65 20
+	   6E 75 6D 62 65
+	   72 3A 00
+ 00000101 57 68 61 74 20	triBasePrompt BYTE "What is the base of the triangle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 62 61 73
+	   65 20 6F 66 20
+	   74 68 65 20 74
+	   72 69 61 6E 67
+	   6C 65 3F 20 45
+	   6E 74 65 72 20
+	   74 68 65 20 6E
+	   75 6D 62 65 72
+	   3A 00
+ 00000135 57 68 61 74 20	triHeightPrompt BYTE "What is the height of the triangle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 68 65 69
+	   67 68 74 20 6F
+	   66 20 74 68 65
+	   20 74 72 69 61
+	   6E 67 6C 65 3F
+	   20 45 6E 74 65
+	   72 20 74 68 65
+	   20 6E 75 6D 62
+	   65 72 3A 00
+ 0000016B 57 68 61 74 20	triSide1Prompt BYTE "What is the first side length of the triangle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 66 69 72
+	   73 74 20 73 69
+	   64 65 20 6C 65
+	   6E 67 74 68 20
+	   6F 66 20 74 68
+	   65 20 74 72 69
+	   61 6E 67 6C 65
+	   3F 20 45 6E 74
+	   65 72 20 74 68
+	   65 20 6E 75 6D
+	   62 65 72 3A 00
+ 000001AC 57 68 61 74 20	triSide2Prompt BYTE "What is the second side length of the triangle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 73 65 63
+	   6F 6E 64 20 73
+	   69 64 65 20 6C
+	   65 6E 67 74 68
+	   20 6F 66 20 74
+	   68 65 20 74 72
+	   69 61 6E 67 6C
+	   65 3F 20 45 6E
+	   74 65 72 20 74
+	   68 65 20 6E 75
+	   6D 62 65 72 3A
+	   00
+ 000001EE 57 68 61 74 20	triSide3Prompt BYTE "What is the third side length of the triangle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 74 68 69
+	   72 64 20 73 69
+	   64 65 20 6C 65
+	   6E 67 74 68 20
+	   6F 66 20 74 68
+	   65 20 74 72 69
+	   61 6E 67 6C 65
+	   3F 20 45 6E 74
+	   65 72 20 74 68
+	   65 20 6E 75 6D
+	   62 65 72 3A 00
+ 0000022F 57 68 61 74 20	circRadiusPrompt BYTE "What is the radius of the circle? Enter the number:",0
+	   69 73 20 74 68
+	   65 20 72 61 64
+	   69 75 73 20 6F
+	   66 20 74 68 65
+	   20 63 69 72 63
+	   6C 65 3F 20 45
+	   6E 74 65 72 20
+	   74 68 65 20 6E
+	   75 6D 62 65 72
+	   3A 00
+
+				; output messages
+ 00000263 43 61 6C 63 75	welcomeMessage BYTE "Calculate the area or perimeter of a rectangle, triangle, or circle",0dh,0ah,0
+	   6C 61 74 65 20
+	   74 68 65 20 61
+	   72 65 61 20 6F
+	   72 20 70 65 72
+	   69 6D 65 74 65
+	   72 20 6F 66 20
+	   61 20 72 65 63
+	   74 61 6E 67 6C
+	   65 2C 20 74 72
+	   69 61 6E 67 6C
+	   65 2C 20 6F 72
+	   20 63 69 72 63
+	   6C 65 0D 0A 00
+ 000002A9 54 68 65 20 61	areaRectMessage BYTE "The area of the rectangle is ",0
+	   72 65 61 20 6F
+	   66 20 74 68 65
+	   20 72 65 63 74
+	   61 6E 67 6C 65
+	   20 69 73 20 00
+ 000002C7 54 68 65 20 70	perimeterRectMessage BYTE "The perimeter of the rectangle is ",0
+	   65 72 69 6D 65
+	   74 65 72 20 6F
+	   66 20 74 68 65
+	   20 72 65 63 74
+	   61 6E 67 6C 65
+	   20 69 73 20 00
+ 000002EA 54 68 65 20 61	areaTriMessage BYTE "The area of the triangle is ",0
+	   72 65 61 20 6F
+	   66 20 74 68 65
+	   20 74 72 69 61
+	   6E 67 6C 65 20
+	   69 73 20 00
+ 00000307 54 68 65 20 70	perimeterTriMessage BYTE "The perimeter of the triangle is ",0
+	   65 72 69 6D 65
+	   74 65 72 20 6F
+	   66 20 74 68 65
+	   20 74 72 69 61
+	   6E 67 6C 65 20
+	   69 73 20 00
+ 00000329 54 68 65 20 61	areaCircMessage BYTE "The area of the circle is ",0
+	   72 65 61 20 6F
+	   66 20 74 68 65
+	   20 63 69 72 63
+	   6C 65 20 69 73
+	   20 00
+ 00000344 54 68 65 20 70	perimeterCircMessage BYTE "The perimeter of the circle is ",0
+	   65 72 69 6D 65
+	   74 65 72 20 6F
+	   66 20 74 68 65
+	   20 63 69 72 63
+	   6C 65 20 69 73
+	   20 00
+ 00000364 59 6F 75 20 64	invalidValueMessage BYTE "You did not enter a valid preference for value",0dh,0ah,0
+	   69 64 20 6E 6F
+	   74 20 65 6E 74
+	   65 72 20 61 20
+	   76 61 6C 69 64
+	   20 70 72 65 66
+	   65 72 65 6E 63
+	   65 20 66 6F 72
+	   20 76 61 6C 75
+	   65 0D 0A 00
+ 00000395 59 6F 75 20 64	invalidShapeMessage BYTE "You did not enter a valid preference for shape",0dh,0ah,0
+	   69 64 20 6E 6F
+	   74 20 65 6E 74
+	   65 72 20 61 20
+	   76 61 6C 69 64
+	   20 70 72 65 66
+	   65 72 65 6E 63
+	   65 20 66 6F 72
+	   20 73 68 61 70
+	   65 0D 0A 00
+
+				; variables
+ 000003C6 00000000		value DWORD ?
+ 000003CA 00000000		shape DWORD ?
+ 000003CE 00000003		pi DWORD 3
+ 000003D2 00000000		area DWORD ?
+ 000003D6 00000000		perimeter DWORD ?
+ 000003DA 00000000		rectLength DWORD ?
+ 000003DE 00000000		rectWidth DWORD ?
+ 000003E2 00000000		triBase DWORD ?
+ 000003E6 00000000		triHeight DWORD ?
+ 000003EA 00000000		triSide1 DWORD ?
+ 000003EE 00000000		triSide2 DWORD ?
+ 000003F2 00000000		triSide3 DWORD ?
+ 000003F6 00000000		circRadius DWORD ?
+
+ 00000000			.code
+
+				;--------------------------getAreaRectangle------------------------------
+ 00000000			getAreaRectangle proc
+					; ask user for the rectangle length
+ 00000000  BA 00000095 R		mov edx, OFFSET rectLengthPrompt
+ 00000005  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 0000000A  E8 00000000 E		call ReadInt
+ 0000000F  A3 000003DA R		mov rectLength, eax
+
+					; ask user for the rectangle width
+ 00000014  BA 000000CC R		mov edx, OFFSET rectWidthPrompt
+ 00000019  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 0000001E  E8 00000000 E		call ReadInt
+ 00000023  A3 000003DE R		mov rectWidth, eax
+
+					; calculate the area of the rectangle (length * width)
+ 00000028  A1 000003DA R		mov eax, rectLength     
+ 0000002D  F7 25 000003DE R		mul rectWidth           
+ 00000033  A3 000003D2 R		mov area, eax           
+
+					; display the result
+ 00000038  BA 000002A9 R		mov edx, OFFSET areaRectMessage
+ 0000003D  E8 00000000 E	    call WriteString
+ 00000042  A1 000003D2 R		mov eax, area
+ 00000047  E8 00000000 E		call WriteInt
+
+ 0000004C  C3			ret
+ 0000004D			getAreaRectangle endp
+				;-----------------------end of getAreaRectangle--------------------------
+
+				;--------------------------getAreaTriangle------------------------------
+ 0000004D			getAreaTriangle proc
+					; ask user for the triangle base
+ 0000004D  BA 00000101 R		mov edx, OFFSET triBasePrompt
+ 00000052  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 00000057  E8 00000000 E		call ReadInt
+ 0000005C  A3 000003E2 R		mov triBase, eax
+
+					; ask user for the triangle height
+ 00000061  BA 00000135 R		mov edx, OFFSET triHeightPrompt
+ 00000066  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 0000006B  E8 00000000 E		call ReadInt
+ 00000070  A3 000003E6 R		mov triHeight, eax
+
+					; calculate the area of the triangle (base * height / 2)
+ 00000075  A1 000003E2 R		mov eax, triBase      
+ 0000007A  F7 25 000003E6 R		mul triHeight         
+ 00000080  BB 00000002			mov ebx, 2
+ 00000085  F7 F3			div ebx              
+ 00000087  A3 000003D2 R		mov area, eax      
+
+					; display the result
+ 0000008C  BA 000002EA R		mov edx, OFFSET areaTriMessage
+ 00000091  E8 00000000 E	    call WriteString
+ 00000096  A1 000003D2 R		mov eax, area
+ 0000009B  E8 00000000 E		call WriteInt
+
+ 000000A0  C3			ret
+ 000000A1			getAreaTriangle endp
+				;-----------------------end of getAreaTriangle--------------------------
+
+				;--------------------------getAreaCircle------------------------------
+ 000000A1			getAreaCircle proc
+					; ask user for the circle radius
+ 000000A1  BA 0000022F R		mov edx, OFFSET circRadiusPrompt
+ 000000A6  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 000000AB  E8 00000000 E		call ReadInt
+ 000000B0  A3 000003F6 R		mov circRadius, eax
+
+					; calculate the area of the circle (pi * radius * radius)
+ 000000B5  A1 000003F6 R		mov eax, circRadius
+ 000000BA  F7 E0			mul eax  
+ 000000BC  BB 00000003			mov ebx, 3
+ 000000C1  F7 E3			mul ebx
+ 000000C3  A3 000003D2 R		mov area, eax     
+
+					; display the result
+ 000000C8  BA 00000329 R		mov edx, OFFSET areaCircMessage
+ 000000CD  E8 00000000 E	    call WriteString
+ 000000D2  A1 000003D2 R		mov eax, area
+ 000000D7  E8 00000000 E		call WriteInt
+
+ 000000DC  C3			ret
+ 000000DD			getAreaCircle endp
+				;-----------------------end of getAreaCircle--------------------------
+
+				;--------------------------getPerimeterRectangle------------------------------
+ 000000DD			getPerimeterRectangle proc
+					; ask user for the rectangle length
+ 000000DD  BA 00000095 R		mov edx, OFFSET rectLengthPrompt
+ 000000E2  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 000000E7  E8 00000000 E		call ReadInt
+ 000000EC  A3 000003DA R		mov rectLength, eax
+
+					; ask user for the rectangle width
+ 000000F1  BA 000000CC R		mov edx, OFFSET rectWidthPrompt
+ 000000F6  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 000000FB  E8 00000000 E		call ReadInt
+ 00000100  A3 000003DE R		mov rectWidth, eax
+
+					; calculate the perimeter of the rectangle (2 * (length + width))
+ 00000105  A1 000003DA R		mov eax, rectLength
+ 0000010A  03 05 000003DE R		add eax, rectWidth
+ 00000110  8B D8			mov ebx, eax
+ 00000112  03 C3			add eax, ebx
+ 00000114  A3 000003D6 R		mov perimeter, eax
+					
+					; display the result
+ 00000119  BA 000002C7 R		mov edx, OFFSET perimeterRectMessage
+ 0000011E  E8 00000000 E	    call WriteString
+ 00000123  A1 000003D6 R		mov eax, perimeter
+ 00000128  E8 00000000 E		call WriteInt
+
+ 0000012D  C3			ret
+ 0000012E			getPerimeterRectangle endp
+				;-----------------------getPerimeterRectangle--------------------------
+
+				;--------------------------getPerimeterTriangle------------------------------
+ 0000012E			getPerimeterTriangle proc
+					; ask user for the triangle side 1
+ 0000012E  BA 0000016B R		mov edx, OFFSET triSide1Prompt
+ 00000133  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 00000138  E8 00000000 E		call ReadInt
+ 0000013D  A3 000003EA R		mov triSide1, eax
+
+					; ask user for the triangle side 2
+ 00000142  BA 000001AC R		mov edx, OFFSET triSide2Prompt
+ 00000147  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 0000014C  E8 00000000 E		call ReadInt
+ 00000151  A3 000003EE R		mov triSide2, eax
+
+					; ask user for the triangle side 3
+ 00000156  BA 000001EE R		mov edx, OFFSET triSide3Prompt
+ 0000015B  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 00000160  E8 00000000 E		call ReadInt
+ 00000165  A3 000003F2 R		mov triSide3, eax
+
+					; calculate the perimeter of the triangle (side1 + side2 + side 3)
+ 0000016A  A1 000003EA R		mov eax, triSide1
+ 0000016F  03 05 000003EE R		add eax, triSide2
+ 00000175  03 05 000003F2 R		add eax, triSide3
+ 0000017B  A3 000003D6 R		mov perimeter, eax
+					
+					; display the result
+ 00000180  BA 00000307 R		mov edx, OFFSET perimeterTriMessage
+ 00000185  E8 00000000 E	    call WriteString
+ 0000018A  A1 000003D6 R		mov eax, perimeter
+ 0000018F  E8 00000000 E		call WriteInt
+
+ 00000194  C3			ret
+ 00000195			getPerimeterTriangle endp
+				;-----------------------getPerimeterTriangle--------------------------
+
+				;--------------------------getPerimeterCircle------------------------------
+ 00000195			getPerimeterCircle proc
+					; ask user for the circle radius
+ 00000195  BA 0000022F R		mov edx, OFFSET circRadiusPrompt
+ 0000019A  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 0000019F  E8 00000000 E		call ReadInt
+ 000001A4  A3 000003F6 R		mov circRadius, eax
+
+					; calculate the perimeter of the circle (2 * pi * radius)
+ 000001A9  A1 000003F6 R		mov eax, circRadius
+ 000001AE  BB 00000002			mov ebx, 2
+ 000001B3  F7 E3			mul ebx
+ 000001B5  BB 00000003			mov ebx, 3
+ 000001BA  F7 E3			mul ebx
+ 000001BC  A3 000003D6 R		mov perimeter, eax     
+
+					; display the result
+ 000001C1  BA 00000344 R		mov edx, OFFSET perimeterCircMessage
+ 000001C6  E8 00000000 E	    call WriteString
+ 000001CB  A1 000003D6 R		mov eax, perimeter
+ 000001D0  E8 00000000 E		call WriteInt
+
+ 000001D5  C3			ret
+ 000001D6			getPerimeterCircle endp
+				;-----------------------end of getPerimeterCircle--------------------------
+
+
+
+ 000001D6			main PROC
+ 000001D6  E8 00000000 E		call Clrscr
+
+					; display the welcome message explaining the purpose of the program
+ 000001DB  BA 00000263 R		mov	edx, OFFSET welcomeMessage
+ 000001E0  E8 00000000 E		call WriteString
+
+					; ask user for the desired value (1 = area or 2 = perimeter)
+ 000001E5  BA 00000000 R		mov edx, OFFSET valuePrompt
+ 000001EA  E8 00000000 E	    call WriteString
+
+					; save the user's input
+ 000001EF  E8 00000000 E		call ReadInt
+ 000001F4  A3 000003C6 R		mov value, eax
+
+					; ask user for the desired shape (1 = rectangle, 2 = triangle, or 3 = circle)
+ 000001F9  BA 00000048 R		mov edx, OFFSET shapePrompt
+ 000001FE  E8 00000000 E	    call WriteString
+
+					; save the first student's name
+ 00000203  E8 00000000 E		call ReadInt
+ 00000208  A3 000003CA R		mov shape, eax
+
+					; determine if desired value is area or perimeter
+ 0000020D  83 3D 000003C6 R		cmp value, 1
+	   01
+ 00000214  74 0B				je FindArea
+ 00000216  83 3D 000003C6 R		cmp value, 2
+	   02
+ 0000021D  74 40				je FindPerimeter
+ 0000021F  EB 7C			jmp InvalidValue
+
+ 00000221				FindArea:
+						; determine if desired shape is rectangle, triangle, or circle
+ 00000221  83 3D 000003CA R			cmp shape, 1
+	   01
+ 00000228  74 14					je AreaRectangle
+ 0000022A  83 3D 000003CA R			cmp shape, 2
+	   02
+ 00000231  74 12					je AreaTriangle
+ 00000233  83 3D 000003CA R			cmp shape, 3
+	   03
+ 0000023A  74 10					je AreaCircle
+ 0000023C  EB 15				jmp InvalidArea
+
+ 0000023E				AreaRectangle:
+ 0000023E  E8 FFFFFDBD				call getAreaRectangle
+ 00000243  EB 18				jmp end1
+ 00000245				AreaTriangle:
+ 00000245  E8 FFFFFE03				call getAreaTriangle
+ 0000024A  EB 11				jmp end1
+ 0000024C				AreaCircle:
+ 0000024C  E8 FFFFFE50				call getAreaCircle
+ 00000251  EB 0A				jmp end1
+ 00000253				InvalidArea:
+						; display error message for invalid shape
+ 00000253  BA 00000395 R			mov	edx, OFFSET invalidShapeMessage
+ 00000258  E8 00000000 E			call WriteString
+
+ 0000025D				end1:
+ 0000025D  EB 48			jmp end3
+
+ 0000025F				FindPerimeter:
+						; determine if desired shape is rectangle, triangle, or circle
+ 0000025F  83 3D 000003CA R			cmp shape, 1
+	   01
+ 00000266  74 14					je PerimeterRectangle
+ 00000268  83 3D 000003CA R			cmp shape, 2
+	   02
+ 0000026F  74 12					je PerimeterTriangle
+ 00000271  83 3D 000003CA R			cmp shape, 3
+	   03
+ 00000278  74 10					je PerimeterCircle
+ 0000027A  EB 15				jmp InvalidPerimeter
+
+ 0000027C				PerimeterRectangle:
+ 0000027C  E8 FFFFFE5C				call getPerimeterRectangle
+ 00000281  EB 18				jmp end2
+ 00000283				PerimeterTriangle:
+ 00000283  E8 FFFFFEA6				call getPerimeterTriangle
+ 00000288  EB 11				jmp end2
+ 0000028A				PerimeterCircle:
+ 0000028A  E8 FFFFFF06				call getPerimeterCircle
+ 0000028F  EB 0A				jmp end2
+ 00000291				InvalidPerimeter:
+						; display error message for invalid shape
+ 00000291  BA 00000395 R			mov	edx, OFFSET invalidShapeMessage
+ 00000296  E8 00000000 E			call WriteString
+
+ 0000029B				end2:
+ 0000029B  EB 0A			jmp end3
+
+ 0000029D				InvalidValue:
+		; display error message for invalid value
+ 0000029D  BA 00000364 R			mov	edx, OFFSET invalidValueMessage
+ 000002A2  E8 00000000 E			call WriteString
+
+ 000002A7				end3:
+
+					exit
+ 000002A7  6A 00	   *	    push   +000000000h
+ 000002A9  E8 00000000 E   *	    call   ExitProcess
+ 000002AE			main ENDP
+
+				END main
+Microsoft (R) Macro Assembler Version 14.12.25830.2	    07/13/25 09:51:58
+Geometry Function					     Symbols 2 - 1
+
+
+
+
+Structures and Unions:
+
+                N a m e                  Size
+                                         Offset      Type
+
+CONSOLE_CURSOR_INFO  . . . . . .	 00000008
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  bVisible . . . . . . . . . . .	 00000004	 DWord
+CONSOLE_SCREEN_BUFFER_INFO . . .	 00000016
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCursorPosition . . . . . . .	 00000004	 DWord
+  wAttributes  . . . . . . . . .	 00000008	 Word
+  srWindow . . . . . . . . . . .	 0000000A	 QWord
+  dwMaximumWindowSize  . . . . .	 00000012	 DWord
+COORD  . . . . . . . . . . . . .	 00000004
+  X  . . . . . . . . . . . . . .	 00000000	 Word
+  Y  . . . . . . . . . . . . . .	 00000002	 Word
+FILETIME . . . . . . . . . . . .	 00000008
+  loDateTime . . . . . . . . . .	 00000000	 DWord
+  hiDateTime . . . . . . . . . .	 00000004	 DWord
+FOCUS_EVENT_RECORD . . . . . . .	 00000004
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+FPU_ENVIRON  . . . . . . . . . .	 0000001C
+  controlWord  . . . . . . . . .	 00000000	 Word
+  statusWord . . . . . . . . . .	 00000004	 Word
+  tagWord  . . . . . . . . . . .	 00000008	 Word
+  instrPointerOffset . . . . . .	 0000000C	 DWord
+  instrPointerSelector . . . . .	 00000010	 DWord
+  operandPointerOffset . . . . .	 00000014	 DWord
+  operandPointerSelector . . . .	 00000018	 Word
+INPUT_RECORD . . . . . . . . . .	 00000014
+  EventType  . . . . . . . . . .	 00000000	 Word
+  Event  . . . . . . . . . . . .	 00000004	 XmmWord
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+KEY_EVENT_RECORD . . . . . . . .	 00000010
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+MENU_EVENT_RECORD  . . . . . . .	 00000004
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+MOUSE_EVENT_RECORD . . . . . . .	 00000010
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
+SMALL_RECT . . . . . . . . . . .	 00000008
+  Left . . . . . . . . . . . . .	 00000000	 Word
+  Top  . . . . . . . . . . . . .	 00000002	 Word
+  Right  . . . . . . . . . . . .	 00000004	 Word
+  Bottom . . . . . . . . . . . .	 00000006	 Word
+SYSTEMTIME . . . . . . . . . . .	 00000010
+  wYear  . . . . . . . . . . . .	 00000000	 Word
+  wMonth . . . . . . . . . . . .	 00000002	 Word
+  wDayOfWeek . . . . . . . . . .	 00000004	 Word
+  wDay . . . . . . . . . . . . .	 00000006	 Word
+  wHour  . . . . . . . . . . . .	 00000008	 Word
+  wMinute  . . . . . . . . . . .	 0000000A	 Word
+  wSecond  . . . . . . . . . . .	 0000000C	 Word
+  wMilliseconds  . . . . . . . .	 0000000E	 Word
+WINDOW_BUFFER_SIZE_RECORD  . . .	 00000004
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+FLAT . . . . . . . . . . . . . .	GROUP
+STACK  . . . . . . . . . . . . .	32 Bit	 00001000 Para	  Stack	  'STACK'	 
+_DATA  . . . . . . . . . . . . .	32 Bit	 000003FA Para	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 000002AE Para	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+CloseFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CloseHandle  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Delay  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpMem  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpRegs . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToSystemTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FlushConsoleInputBuffer  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FormatMessageA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandLineA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandTail . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCP . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleScreenBufferInfo . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetDateTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetFileTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetKeyState  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLastError . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMaxXY . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMseconds  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetNumberOfConsoleInputEvents  .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetProcessHeap . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetStdHandle . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetSystemTime  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTickCount . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Gotoxy . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapAlloc  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapCreate . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapDestroy  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapFree . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapSize . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+IsDigit  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+LocalFree  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MessageBoxA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBoxAsk  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBox . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+OpenInputFile  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseDecimal32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseInteger32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Random32 . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+RandomRange  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Randomize  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadChar . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleA . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadDec  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFile . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFloat  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFromFile . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadHex  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadInt  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKeyFlush . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKey  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadString . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorPosition . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleScreenBufferSize . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTextAttribute  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTitleA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleWindowInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetFilePointer . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ShowFPUStack . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Sleep  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+StrLength  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_compare  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_copy . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_length . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_trim . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteBinB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteBin . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteChar  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleA  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputAttribute  . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputCharacterA . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteDec . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFloat . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHexB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHex . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteInt . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrameName  . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+getAreaCircle  . . . . . . . . .	P Near	 000000A1 _TEXT	Length= 0000003C Public STDCALL
+getAreaRectangle . . . . . . . .	P Near	 00000000 _TEXT	Length= 0000004D Public STDCALL
+getAreaTriangle  . . . . . . . .	P Near	 0000004D _TEXT	Length= 00000054 Public STDCALL
+getPerimeterCircle . . . . . . .	P Near	 00000195 _TEXT	Length= 00000041 Public STDCALL
+getPerimeterRectangle  . . . . .	P Near	 000000DD _TEXT	Length= 00000051 Public STDCALL
+getPerimeterTriangle . . . . . .	P Near	 0000012E _TEXT	Length= 00000067 Public STDCALL
+main . . . . . . . . . . . . . .	P Near	 000001D6 _TEXT	Length= 000000D8 Public STDCALL
+  FindArea . . . . . . . . . . .	L Near	 00000221 _TEXT	
+  AreaRectangle  . . . . . . . .	L Near	 0000023E _TEXT	
+  AreaTriangle . . . . . . . . .	L Near	 00000245 _TEXT	
+  AreaCircle . . . . . . . . . .	L Near	 0000024C _TEXT	
+  InvalidArea  . . . . . . . . .	L Near	 00000253 _TEXT	
+  end1 . . . . . . . . . . . . .	L Near	 0000025D _TEXT	
+  FindPerimeter  . . . . . . . .	L Near	 0000025F _TEXT	
+  PerimeterRectangle . . . . . .	L Near	 0000027C _TEXT	
+  PerimeterTriangle  . . . . . .	L Near	 00000283 _TEXT	
+  PerimeterCircle  . . . . . . .	L Near	 0000028A _TEXT	
+  InvalidPerimeter . . . . . . .	L Near	 00000291 _TEXT	
+  end2 . . . . . . . . . . . . .	L Near	 0000029B _TEXT	
+  InvalidValue . . . . . . . . .	L Near	 0000029D _TEXT	
+  end3 . . . . . . . . . . . . .	L Near	 000002A7 _TEXT	
+printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 00000000h   
+@DataSize  . . . . . . . . . . .	Number	 00000000h   
+@Interface . . . . . . . . . . .	Number	 00000003h   
+@Model . . . . . . . . . . . . .	Number	 00000007h   
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 FLAT
+@fardata?  . . . . . . . . . . .	Text   	 FLAT
+@fardata . . . . . . . . . . . .	Text   	 FLAT
+@stack . . . . . . . . . . . . .	Text   	 FLAT
+ALT_MASK . . . . . . . . . . . .	Number	 00000003h   
+CAPSLOCK_ON  . . . . . . . . . .	Number	 00000080h   
+CREATE_ALWAYS  . . . . . . . . .	Number	 00000002h   
+CREATE_NEW . . . . . . . . . . .	Number	 00000001h   
+CTRL_MASK  . . . . . . . . . . .	Number	 0000000Ch   
+CreateFile . . . . . . . . . . .	Text   	 CreateFileA
+DO_NOT_SHARE . . . . . . . . . .	Number	 00000000h   
+ENABLE_ECHO_INPUT  . . . . . . .	Number	 00000004h   
+ENABLE_LINE_INPUT  . . . . . . .	Number	 00000002h   
+ENABLE_MOUSE_INPUT . . . . . . .	Number	 00000010h   
+ENABLE_PROCESSED_INPUT . . . . .	Number	 00000001h   
+ENABLE_PROCESSED_OUTPUT  . . . .	Number	 00000001h   
+ENABLE_WINDOW_INPUT  . . . . . .	Number	 00000008h   
+ENABLE_WRAP_AT_EOL_OUTPUT  . . .	Number	 00000002h   
+ENHANCED_KEY . . . . . . . . . .	Number	 00000100h   
+FALSE  . . . . . . . . . . . . .	Number	 00000000h   
+FILE_APPEND_DATA . . . . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_ARCHIVE . . . . .	Number	 00000020h   
+FILE_ATTRIBUTE_COMPRESSED  . . .	Number	 00000800h   
+FILE_ATTRIBUTE_DEVICE  . . . . .	Number	 00000040h   
+FILE_ATTRIBUTE_DIRECTORY . . . .	Number	 00000010h   
+FILE_ATTRIBUTE_ENCRYPTED . . . .	Number	 00004000h   
+FILE_ATTRIBUTE_HIDDEN  . . . . .	Number	 00000002h   
+FILE_ATTRIBUTE_NORMAL  . . . . .	Number	 00000080h   
+FILE_ATTRIBUTE_NOT_CONTENT_INDEXED .	Number	 00002000h   
+FILE_ATTRIBUTE_OFFLINE . . . . .	Number	 00001000h   
+FILE_ATTRIBUTE_READONLY  . . . .	Number	 00000001h   
+FILE_ATTRIBUTE_REPARSE_POINT . .	Number	 00000400h   
+FILE_ATTRIBUTE_SPARSE_FILE . . .	Number	 00000200h   
+FILE_ATTRIBUTE_SYSTEM  . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_TEMPORARY . . . .	Number	 00000100h   
+FILE_BEGIN . . . . . . . . . . .	Number	 00000000h   
+FILE_CURRENT . . . . . . . . . .	Number	 00000001h   
+FILE_DELETE_CHILD  . . . . . . .	Number	 00000040h   
+FILE_END . . . . . . . . . . . .	Number	 00000002h   
+FILE_READ_DATA . . . . . . . . .	Number	 00000001h   
+FILE_SHARE_DELETE  . . . . . . .	Number	 00000004h   
+FILE_SHARE_READ  . . . . . . . .	Number	 00000001h   
+FILE_SHARE_WRITE . . . . . . . .	Number	 00000002h   
+FILE_WRITE_DATA  . . . . . . . .	Number	 00000002h   
+FOCUS_EVENT  . . . . . . . . . .	Number	 00000010h   
+FORMAT_MESSAGE_ALLOCATE_BUFFER .	Number	 00000100h   
+FORMAT_MESSAGE_FROM_SYSTEM . . .	Number	 00001000h   
+FormatMessage  . . . . . . . . .	Text   	 FormatMessageA
+GENERIC_ALL  . . . . . . . . . .	Number	 10000000h   
+GENERIC_EXECUTE  . . . . . . . .	Number	 20000000h   
+GENERIC_READ . . . . . . . . . .	Number	 -80000000h   
+GENERIC_WRITE  . . . . . . . . .	Number	 40000000h   
+GetCommandLine . . . . . . . . .	Text   	 GetCommandLineA
+HANDLE . . . . . . . . . . . . .	Text   	 DWORD
+HEAP_GENERATE_EXCEPTIONS . . . .	Number	 00000004h   
+HEAP_GROWABLE  . . . . . . . . .	Number	 00000002h   
+HEAP_NO_SERIALIZE  . . . . . . .	Number	 00000001h   
+HEAP_REALLOC_IN_PLACE_ONLY . . .	Number	 00000010h   
+HEAP_ZERO_MEMORY . . . . . . . .	Number	 00000008h   
+IDABORT  . . . . . . . . . . . .	Number	 00000003h   
+IDCANCEL . . . . . . . . . . . .	Number	 00000002h   
+IDCLOSE  . . . . . . . . . . . .	Number	 00000008h   
+IDCONTINUE . . . . . . . . . . .	Number	 0000000Bh   
+IDHELP . . . . . . . . . . . . .	Number	 00000009h   
+IDIGNORE . . . . . . . . . . . .	Number	 00000005h   
+IDNO . . . . . . . . . . . . . .	Number	 00000007h   
+IDOK . . . . . . . . . . . . . .	Number	 00000001h   
+IDRETRY  . . . . . . . . . . . .	Number	 00000004h   
+IDTIMEOUT  . . . . . . . . . . .	Number	 00007D00h   
+IDTRYAGAIN . . . . . . . . . . .	Number	 0000000Ah   
+IDYES  . . . . . . . . . . . . .	Number	 00000006h   
+INVALID_HANDLE_VALUE . . . . . .	Number	 -00000001h   
+KBDOWN_FLAG  . . . . . . . . . .	Number	 00000001h   
+KEY_EVENT  . . . . . . . . . . .	Number	 00000001h   
+KEY_MASKS  . . . . . . . . . . .	Number	 0000001Fh   
+LEFT_ALT_PRESSED . . . . . . . .	Number	 00000002h   
+LEFT_CTRL_PRESSED  . . . . . . .	Number	 00000008h   
+MB_ABORTRETRYIGNORE  . . . . . .	Number	 00000002h   
+MB_APPLMODAL . . . . . . . . . .	Number	 00000000h   
+MB_CANCELTRYCONTINUE . . . . . .	Number	 00000006h   
+MB_DEFBUTTON1  . . . . . . . . .	Number	 00000000h   
+MB_DEFBUTTON2  . . . . . . . . .	Number	 00000100h   
+MB_DEFBUTTON3  . . . . . . . . .	Number	 00000200h   
+MB_DEFBUTTON4  . . . . . . . . .	Number	 00000300h   
+MB_HELP  . . . . . . . . . . . .	Number	 00004000h   
+MB_ICONASTERISK  . . . . . . . .	Number	 00000040h   
+MB_ICONERROR . . . . . . . . . .	Number	 00000010h   
+MB_ICONEXCLAMATION . . . . . . .	Number	 00000030h   
+MB_ICONHAND  . . . . . . . . . .	Number	 00000010h   
+MB_ICONINFORMATION . . . . . . .	Number	 00000040h   
+MB_ICONQUESTION  . . . . . . . .	Number	 00000020h   
+MB_ICONSTOP  . . . . . . . . . .	Number	 00000010h   
+MB_ICONWARNING . . . . . . . . .	Number	 00000030h   
+MB_OKCANCEL  . . . . . . . . . .	Number	 00000001h   
+MB_OK  . . . . . . . . . . . . .	Number	 00000000h   
+MB_RETRYCANCEL . . . . . . . . .	Number	 00000005h   
+MB_SYSTEMMODAL . . . . . . . . .	Number	 00001000h   
+MB_TASKMODAL . . . . . . . . . .	Number	 00002000h   
+MB_USERICON  . . . . . . . . . .	Number	 00000080h   
+MB_YESNOCANCEL . . . . . . . . .	Number	 00000003h   
+MB_YESNO . . . . . . . . . . . .	Number	 00000004h   
+MENU_EVENT . . . . . . . . . . .	Number	 00000008h   
+MOUSE_EVENT  . . . . . . . . . .	Number	 00000002h   
+MessageBox . . . . . . . . . . .	Text   	 MessageBoxA
+NULL . . . . . . . . . . . . . .	Number	 00000000h   
+NUMLOCK_ON . . . . . . . . . . .	Number	 00000020h   
+OPEN_ALWAYS  . . . . . . . . . .	Number	 00000004h   
+OPEN_EXISTING  . . . . . . . . .	Number	 00000003h   
+PeekConsoleInput . . . . . . . .	Text   	 PeekConsoleInputA
+RIGHT_ALT_PRESSED  . . . . . . .	Number	 00000001h   
+RIGHT_CTRL_PRESSED . . . . . . .	Number	 00000004h   
+ReadConsoleInput . . . . . . . .	Text   	 ReadConsoleInputA
+ReadConsole  . . . . . . . . . .	Text   	 ReadConsoleA
+SCROLLLOCK_ON  . . . . . . . . .	Number	 00000040h   
+SHIFT_MASK . . . . . . . . . . .	Number	 00000010h   
+SHIFT_PRESSED  . . . . . . . . .	Number	 00000010h   
+STD_ERROR_HANDLE . . . . . . . .	Number	 -0000000Ch   
+STD_INPUT_HANDLE . . . . . . . .	Number	 -0000000Ah   
+STD_OUTPUT_HANDLE  . . . . . . .	Number	 -0000000Bh   
+SetConsoleTitle  . . . . . . . .	Text   	 SetConsoleTitleA
+TAB  . . . . . . . . . . . . . .	Number	 00000009h   
+TRUE . . . . . . . . . . . . . .	Number	 00000001h   
+TRUNCATE_EXISTING  . . . . . . .	Number	 00000005h   
+VK_11  . . . . . . . . . . . . .	Number	 000000BDh   
+VK_12  . . . . . . . . . . . . .	Number	 000000BBh   
+VK_ADD . . . . . . . . . . . . .	Number	 0000006Bh   
+VK_BACK  . . . . . . . . . . . .	Number	 00000008h   
+VK_CANCEL  . . . . . . . . . . .	Number	 00000003h   
+VK_CAPITAL . . . . . . . . . . .	Number	 00000014h   
+VK_CLEAR . . . . . . . . . . . .	Number	 0000000Ch   
+VK_CONTROL . . . . . . . . . . .	Number	 00000011h   
+VK_DECIMAL . . . . . . . . . . .	Number	 0000006Eh   
+VK_DELETE  . . . . . . . . . . .	Number	 0000002Eh   
+VK_DIVIDE  . . . . . . . . . . .	Number	 0000006Fh   
+VK_DOWN  . . . . . . . . . . . .	Number	 00000028h   
+VK_END . . . . . . . . . . . . .	Number	 00000023h   
+VK_ESCAPE  . . . . . . . . . . .	Number	 0000001Bh   
+VK_EXECUTE . . . . . . . . . . .	Number	 0000002Bh   
+VK_F10 . . . . . . . . . . . . .	Number	 00000079h   
+VK_F11 . . . . . . . . . . . . .	Number	 0000007Ah   
+VK_F12 . . . . . . . . . . . . .	Number	 0000007Bh   
+VK_F13 . . . . . . . . . . . . .	Number	 0000007Ch   
+VK_F14 . . . . . . . . . . . . .	Number	 0000007Dh   
+VK_F15 . . . . . . . . . . . . .	Number	 0000007Eh   
+VK_F16 . . . . . . . . . . . . .	Number	 0000007Fh   
+VK_F17 . . . . . . . . . . . . .	Number	 00000080h   
+VK_F18 . . . . . . . . . . . . .	Number	 00000081h   
+VK_F19 . . . . . . . . . . . . .	Number	 00000082h   
+VK_F1  . . . . . . . . . . . . .	Number	 00000070h   
+VK_F20 . . . . . . . . . . . . .	Number	 00000083h   
+VK_F21 . . . . . . . . . . . . .	Number	 00000084h   
+VK_F22 . . . . . . . . . . . . .	Number	 00000085h   
+VK_F23 . . . . . . . . . . . . .	Number	 00000086h   
+VK_F24 . . . . . . . . . . . . .	Number	 00000087h   
+VK_F2  . . . . . . . . . . . . .	Number	 00000071h   
+VK_F3  . . . . . . . . . . . . .	Number	 00000072h   
+VK_F4  . . . . . . . . . . . . .	Number	 00000073h   
+VK_F5  . . . . . . . . . . . . .	Number	 00000074h   
+VK_F6  . . . . . . . . . . . . .	Number	 00000075h   
+VK_F7  . . . . . . . . . . . . .	Number	 00000076h   
+VK_F8  . . . . . . . . . . . . .	Number	 00000077h   
+VK_F9  . . . . . . . . . . . . .	Number	 00000078h   
+VK_HELP  . . . . . . . . . . . .	Number	 0000002Fh   
+VK_HOME  . . . . . . . . . . . .	Number	 00000024h   
+VK_INSERT  . . . . . . . . . . .	Number	 0000002Dh   
+VK_LBUTTON . . . . . . . . . . .	Number	 00000001h   
+VK_LCONTROL  . . . . . . . . . .	Number	 000000A2h   
+VK_LEFT  . . . . . . . . . . . .	Number	 00000025h   
+VK_LMENU . . . . . . . . . . . .	Number	 000000A4h   
+VK_LSHIFT  . . . . . . . . . . .	Number	 000000A0h   
+VK_MENU  . . . . . . . . . . . .	Number	 00000012h   
+VK_MULTIPLY  . . . . . . . . . .	Number	 0000006Ah   
+VK_NEXT  . . . . . . . . . . . .	Number	 00000022h   
+VK_NUMLOCK . . . . . . . . . . .	Number	 00000090h   
+VK_NUMPAD0 . . . . . . . . . . .	Number	 00000060h   
+VK_NUMPAD1 . . . . . . . . . . .	Number	 00000061h   
+VK_NUMPAD2 . . . . . . . . . . .	Number	 00000062h   
+VK_NUMPAD3 . . . . . . . . . . .	Number	 00000063h   
+VK_NUMPAD4 . . . . . . . . . . .	Number	 00000064h   
+VK_NUMPAD5 . . . . . . . . . . .	Number	 00000065h   
+VK_NUMPAD6 . . . . . . . . . . .	Number	 00000066h   
+VK_NUMPAD7 . . . . . . . . . . .	Number	 00000067h   
+VK_NUMPAD8 . . . . . . . . . . .	Number	 00000068h   
+VK_NUMPAD9 . . . . . . . . . . .	Number	 00000069h   
+VK_PAUSE . . . . . . . . . . . .	Number	 00000013h   
+VK_PRINT . . . . . . . . . . . .	Number	 0000002Ah   
+VK_PRIOR . . . . . . . . . . . .	Number	 00000021h   
+VK_RBUTTON . . . . . . . . . . .	Number	 00000002h   
+VK_RCONTROL  . . . . . . . . . .	Number	 000000A3h   
+VK_RETURN  . . . . . . . . . . .	Number	 0000000Dh   
+VK_RIGHT . . . . . . . . . . . .	Number	 00000027h   
+VK_RMENU . . . . . . . . . . . .	Number	 000000A5h   
+VK_RSHIFT  . . . . . . . . . . .	Number	 000000A1h   
+VK_SCROLL  . . . . . . . . . . .	Number	 00000091h   
+VK_SEPARATER . . . . . . . . . .	Number	 0000006Ch   
+VK_SHIFT . . . . . . . . . . . .	Number	 00000010h   
+VK_SNAPSHOT  . . . . . . . . . .	Number	 0000002Ch   
+VK_SPACE . . . . . . . . . . . .	Number	 00000020h   
+VK_SUBTRACT  . . . . . . . . . .	Number	 0000006Dh   
+VK_TAB . . . . . . . . . . . . .	Number	 00000009h   
+VK_UP  . . . . . . . . . . . . .	Number	 00000026h   
+WINDOW_BUFFER_SIZE_EVENT . . . .	Number	 00000004h   
+WriteConsoleOutputCharacter  . .	Text   	 WriteConsoleOutputCharacterA
+WriteConsole . . . . . . . . . .	Text   	 WriteConsoleA
+areaCircMessage  . . . . . . . .	Byte	 00000329 _DATA	
+areaRectMessage  . . . . . . . .	Byte	 000002A9 _DATA	
+areaTriMessage . . . . . . . . .	Byte	 000002EA _DATA	
+area . . . . . . . . . . . . . .	DWord	 000003D2 _DATA	
+black  . . . . . . . . . . . . .	Number	 00000000h   
+blue . . . . . . . . . . . . . .	Number	 00000001h   
+brown  . . . . . . . . . . . . .	Number	 00000006h   
+circRadiusPrompt . . . . . . . .	Byte	 0000022F _DATA	
+circRadius . . . . . . . . . . .	DWord	 000003F6 _DATA	
+cyan . . . . . . . . . . . . . .	Number	 00000003h   
+exit . . . . . . . . . . . . . .	Text   	 INVOKE ExitProcess,0
+gray . . . . . . . . . . . . . .	Number	 00000008h   
+green  . . . . . . . . . . . . .	Number	 00000002h   
+invalidShapeMessage  . . . . . .	Byte	 00000395 _DATA	
+invalidValueMessage  . . . . . .	Byte	 00000364 _DATA	
+lightBlue  . . . . . . . . . . .	Number	 00000009h   
+lightCyan  . . . . . . . . . . .	Number	 0000000Bh   
+lightGray  . . . . . . . . . . .	Number	 00000007h   
+lightGreen . . . . . . . . . . .	Number	 0000000Ah   
+lightMagenta . . . . . . . . . .	Number	 0000000Dh   
+lightRed . . . . . . . . . . . .	Number	 0000000Ch   
+magenta  . . . . . . . . . . . .	Number	 00000005h   
+perimeterCircMessage . . . . . .	Byte	 00000344 _DATA	
+perimeterRectMessage . . . . . .	Byte	 000002C7 _DATA	
+perimeterTriMessage  . . . . . .	Byte	 00000307 _DATA	
+perimeter  . . . . . . . . . . .	DWord	 000003D6 _DATA	
+pi . . . . . . . . . . . . . . .	DWord	 000003CE _DATA	
+rectLengthPrompt . . . . . . . .	Byte	 00000095 _DATA	
+rectLength . . . . . . . . . . .	DWord	 000003DA _DATA	
+rectWidthPrompt  . . . . . . . .	Byte	 000000CC _DATA	
+rectWidth  . . . . . . . . . . .	DWord	 000003DE _DATA	
+red  . . . . . . . . . . . . . .	Number	 00000004h   
+shapePrompt  . . . . . . . . . .	Byte	 00000048 _DATA	
+shape  . . . . . . . . . . . . .	DWord	 000003CA _DATA	
+triBasePrompt  . . . . . . . . .	Byte	 00000101 _DATA	
+triBase  . . . . . . . . . . . .	DWord	 000003E2 _DATA	
+triHeightPrompt  . . . . . . . .	Byte	 00000135 _DATA	
+triHeight  . . . . . . . . . . .	DWord	 000003E6 _DATA	
+triSide1Prompt . . . . . . . . .	Byte	 0000016B _DATA	
+triSide1 . . . . . . . . . . . .	DWord	 000003EA _DATA	
+triSide2Prompt . . . . . . . . .	Byte	 000001AC _DATA	
+triSide2 . . . . . . . . . . . .	DWord	 000003EE _DATA	
+triSide3Prompt . . . . . . . . .	Byte	 000001EE _DATA	
+triSide3 . . . . . . . . . . . .	DWord	 000003F2 _DATA	
+valuePrompt  . . . . . . . . . .	Byte	 00000000 _DATA	
+value  . . . . . . . . . . . . .	DWord	 000003C6 _DATA	
+welcomeMessage . . . . . . . . .	Byte	 00000263 _DATA	
+white  . . . . . . . . . . . . .	Number	 0000000Fh   
+wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
+yellow . . . . . . . . . . . . .	Number	 0000000Eh   
+
+	   0 Warnings
+	   0 Errors

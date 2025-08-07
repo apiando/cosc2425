@@ -1,0 +1,4050 @@
+Microsoft (R) Macro Assembler Version 14.12.25830.2	    08/05/25 11:40:17
+"Final Project | "Detention Escape			     Page 1 - 1
+
+
+				TITLE Final Project | "Detention Escape"
+
+				INCLUDE Irvine32.inc
+			      C ; Include file for Irvine32.lib             (Irvine32.inc)
+			      C 
+			      C ;OPTION CASEMAP:NONE		; optional: make identifiers case-sensitive
+			      C 
+			      C INCLUDE SmallWin.inc		; MS-Windows prototypes, structures, and constants
+			      C .NOLIST
+			      C .LIST
+			      C 
+			      C INCLUDE VirtualKeys.inc
+			      C ; VirtualKeys.inc
+			      C .NOLIST
+			      C .LIST
+			      C 
+			      C 
+			      C .NOLIST
+			      C .LIST
+			      C 
+
+ 00000000			.data
+
+				; progression variables
+ 00000000 00000000		sentBack DWORD 0
+ 00000004 00000000		choice DWORD 0
+ 00000008 00000000		ready DWORD 0
+ 0000000C 00000000		clueFound DWORD 0
+ 00000010 00000000		secretKnown DWORD 0
+ 00000014 00000000		hasBobbyPin DWORD 0
+ 00000018 00000000		hallPass DWORD 0
+ 0000001C 00000000		busted DWORD 0
+ 00000020 00000000		evidenceFound DWORD 0
+ 00000024 00000000		secondAttempt DWORD 0
+
+				; introduction
+ 00000028 57 65 6C 63 6F	welcomeMessage BYTE "Welcome to Detention Escape!",0dh,0ah,0
+	   6D 65 20 74 6F
+	   20 44 65 74 65
+	   6E 74 69 6F 6E
+	   20 45 73 63 61
+	   70 65 21 0D 0A
+	   00
+ 00000047 49 6E 20 74 68	introMessage1 BYTE "In this game, you're a high school student stuck in detention for something you didn't do... spray painting the principal's car!",0dh,0ah,0
+	   69 73 20 67 61
+	   6D 65 2C 20 79
+	   6F 75 27 72 65
+	   20 61 20 68 69
+	   67 68 20 73 63
+	   68 6F 6F 6C 20
+	   73 74 75 64 65
+	   6E 74 20 73 74
+	   75 63 6B 20 69
+	   6E 20 64 65 74
+	   65 6E 74 69 6F
+	   6E 20 66 6F 72
+	   20 73 6F 6D 65
+	   74 68 69 6E 67
+	   20 79 6F 75 20
+	   64 69 64 6E 27
+	   74 20 64 6F 2E
+	   2E 2E 20 73 70
+	   72 61 79 20 70
+	   61 69 6E 74 69
+	   6E 67 20 74 68
+	   65 20 70 72 69
+	   6E 63 69 70 61
+	   6C 27 73 20 63
+	   61 72 21 0D 0A
+	   00
+ 000000CA 59 6F 75 72 20	introMessage2 BYTE "Your mission? Navigate through a series of choices to successfully earn back your freedom!",0dh,0ah,0
+	   6D 69 73 73 69
+	   6F 6E 3F 20 4E
+	   61 76 69 67 61
+	   74 65 20 74 68
+	   72 6F 75 67 68
+	   20 61 20 73 65
+	   72 69 65 73 20
+	   6F 66 20 63 68
+	   6F 69 63 65 73
+	   20 74 6F 20 73
+	   75 63 63 65 73
+	   73 66 75 6C 6C
+	   79 20 65 61 72
+	   6E 20 62 61 63
+	   6B 20 79 6F 75
+	   72 20 66 72 65
+	   65 64 6F 6D 21
+	   0D 0A 00
+ 00000127 59 6F 75 20 68	introMessage3 BYTE "You have three tasks: sneak out of detention, gather evidence using clues, and prove your innocence to the school principal!",0dh,0ah,0
+	   61 76 65 20 74
+	   68 72 65 65 20
+	   74 61 73 6B 73
+	   3A 20 73 6E 65
+	   61 6B 20 6F 75
+	   74 20 6F 66 20
+	   64 65 74 65 6E
+	   74 69 6F 6E 2C
+	   20 67 61 74 68
+	   65 72 20 65 76
+	   69 64 65 6E 63
+	   65 20 75 73 69
+	   6E 67 20 63 6C
+	   75 65 73 2C 20
+	   61 6E 64 20 70
+	   72 6F 76 65 20
+	   79 6F 75 72 20
+	   69 6E 6E 6F 63
+	   65 6E 63 65 20
+	   74 6F 20 74 68
+	   65 20 73 63 68
+	   6F 6F 6C 20 70
+	   72 69 6E 63 69
+	   70 61 6C 21 0D
+	   0A 00
+ 000001A6 52 65 61 64 79	readyPrompt BYTE "Ready to begin the game? (1) YES or (2) NO: ",0
+	   20 74 6F 20 62
+	   65 67 69 6E 20
+	   74 68 65 20 67
+	   61 6D 65 3F 20
+	   28 31 29 20 59
+	   45 53 20 6F 72
+	   20 28 32 29 20
+	   4E 4F 3A 20 00
+ 000001D3 52 65 73 74 61	restartMessage BYTE "Restart the assembly program when you are ready to begin.",0dh,0ah,0
+	   72 74 20 74 68
+	   65 20 61 73 73
+	   65 6D 62 6C 79
+	   20 70 72 6F 67
+	   72 61 6D 20 77
+	   68 65 6E 20 79
+	   6F 75 20 61 72
+	   65 20 72 65 61
+	   64 79 20 74 6F
+	   20 62 65 67 69
+	   6E 2E 0D 0A 00
+
+				; game over
+ 0000020F 54 68 61 6E 6B	gameOverMessage BYTE "Thanks for playing! This game was created by Aaron Piando using assembly language.",0dh,0ah,0
+	   73 20 66 6F 72
+	   20 70 6C 61 79
+	   69 6E 67 21 20
+	   54 68 69 73 20
+	   67 61 6D 65 20
+	   77 61 73 20 63
+	   72 65 61 74 65
+	   64 20 62 79 20
+	   41 61 72 6F 6E
+	   20 50 69 61 6E
+	   64 6F 20 75 73
+	   69 6E 67 20 61
+	   73 73 65 6D 62
+	   6C 79 20 6C 61
+	   6E 67 75 61 67
+	   65 2E 0D 0A 00
+
+				; scene one
+ 00000264 41 66 74 65 72	sceneIntro1_0 BYTE "After begrudgingly staying after school for detention, you've decided that you want stand for this injustice any longer. You're innocent, and you can prove it!",0dh,0ah,0
+	   20 62 65 67 72
+	   75 64 67 69 6E
+	   67 6C 79 20 73
+	   74 61 79 69 6E
+	   67 20 61 66 74
+	   65 72 20 73 63
+	   68 6F 6F 6C 20
+	   66 6F 72 20 64
+	   65 74 65 6E 74
+	   69 6F 6E 2C 20
+	   79 6F 75 27 76
+	   65 20 64 65 63
+	   69 64 65 64 20
+	   74 68 61 74 20
+	   79 6F 75 20 77
+	   61 6E 74 20 73
+	   74 61 6E 64 20
+	   66 6F 72 20 74
+	   68 69 73 20 69
+	   6E 6A 75 73 74
+	   69 63 65 20 61
+	   6E 79 20 6C 6F
+	   6E 67 65 72 2E
+	   20 59 6F 75 27
+	   72 65 20 69 6E
+	   6E 6F 63 65 6E
+	   74 2C 20 61 6E
+	   64 20 79 6F 75
+	   20 63 61 6E 20
+	   70 72 6F 76 65
+	   20 69 74 21 0D
+	   0A 00
+ 00000306 59 6F 75 20 66	sceneIntro1_1 BYTE "You find yourself back at your desk in detention.",0dh,0ah,0
+	   69 6E 64 20 79
+	   6F 75 72 73 65
+	   6C 66 20 62 61
+	   63 6B 20 61 74
+	   20 79 6F 75 72
+	   20 64 65 73 6B
+	   20 69 6E 20 64
+	   65 74 65 6E 74
+	   69 6F 6E 2E 0D
+	   0A 00
+ 0000033A 57 68 61 74 20	scenePrompt1 BYTE "What do you do? (1) SEARCH DESK, (2) CHECK WINDOW, or (3) ASK NEARBY STUDENT TO DISTRACT TEACHER: ",0
+	   64 6F 20 79 6F
+	   75 20 64 6F 3F
+	   20 28 31 29 20
+	   53 45 41 52 43
+	   48 20 44 45 53
+	   4B 2C 20 28 32
+	   29 20 43 48 45
+	   43 4B 20 57 49
+	   4E 44 4F 57 2C
+	   20 6F 72 20 28
+	   33 29 20 41 53
+	   4B 20 4E 45 41
+	   52 42 59 20 53
+	   54 55 44 45 4E
+	   54 20 54 4F 20
+	   44 49 53 54 52
+	   41 43 54 20 54
+	   45 41 43 48 45
+	   52 3A 20 00
+
+				; scene two
+ 0000039D 49 6E 73 69 64	sceneIntro2 BYTE "Inside the desk, you find a piece of paper which reads, 'I KNOW YOU WERE FRAMED. CHECK THE JANITOR'S CLOSET.'",0dh,0ah,0
+	   65 20 74 68 65
+	   20 64 65 73 6B
+	   2C 20 79 6F 75
+	   20 66 69 6E 64
+	   20 61 20 70 69
+	   65 63 65 20 6F
+	   66 20 70 61 70
+	   65 72 20 77 68
+	   69 63 68 20 72
+	   65 61 64 73 2C
+	   20 27 49 20 4B
+	   4E 4F 57 20 59
+	   4F 55 20 57 45
+	   52 45 20 46 52
+	   41 4D 45 44 2E
+	   20 43 48 45 43
+	   4B 20 54 48 45
+	   20 4A 41 4E 49
+	   54 4F 52 27 53
+	   20 43 4C 4F 53
+	   45 54 2E 27 0D
+	   0A 00
+ 0000040D 59 6F 75 20 66	scenePrompt2 BYTE "You found a clue!",0dh,0ah,0
+	   6F 75 6E 64 20
+	   61 20 63 6C 75
+	   65 21 0D 0A 00
+
+				; scene three
+ 00000421 59 6F 75 20 73	sceneIntro3 BYTE "You sneak to the window while the teacher is distracted and try to pull up the window.",0dh,0ah,0
+	   6E 65 61 6B 20
+	   74 6F 20 74 68
+	   65 20 77 69 6E
+	   64 6F 77 20 77
+	   68 69 6C 65 20
+	   74 68 65 20 74
+	   65 61 63 68 65
+	   72 20 69 73 20
+	   64 69 73 74 72
+	   61 63 74 65 64
+	   20 61 6E 64 20
+	   74 72 79 20 74
+	   6F 20 70 75 6C
+	   6C 20 75 70 20
+	   74 68 65 20 77
+	   69 6E 64 6F 77
+	   2E 0D 0A 00
+ 0000047A 48 6F 77 65 76	scenePrompt3 BYTE "However, it doesn't budge... it must be stuck! It was worth a try.",0dh,0ah,0
+	   65 72 2C 20 69
+	   74 20 64 6F 65
+	   73 6E 27 74 20
+	   62 75 64 67 65
+	   2E 2E 2E 20 69
+	   74 20 6D 75 73
+	   74 20 62 65 20
+	   73 74 75 63 6B
+	   21 20 49 74 20
+	   77 61 73 20 77
+	   6F 72 74 68 20
+	   61 20 74 72 79
+	   2E 0D 0A 00
+
+				; scene four
+ 000004BF 59 6F 75 20 71	sceneIntro4_0 BYTE "You quietly sneak into the hallway.",0dh,0ah,0
+	   75 69 65 74 6C
+	   79 20 73 6E 65
+	   61 6B 20 69 6E
+	   74 6F 20 74 68
+	   65 20 68 61 6C
+	   6C 77 61 79 2E
+	   0D 0A 00
+ 000004E5 41 66 74 65 72	sceneIntro4_1 BYTE "After your exchange with the librarian, you discover a concealed door you hadn't noticed before.",0dh,0ah,0
+	   20 79 6F 75 72
+	   20 65 78 63 68
+	   61 6E 67 65 20
+	   77 69 74 68 20
+	   74 68 65 20 6C
+	   69 62 72 61 72
+	   69 61 6E 2C 20
+	   79 6F 75 20 64
+	   69 73 63 6F 76
+	   65 72 20 61 20
+	   63 6F 6E 63 65
+	   61 6C 65 64 20
+	   64 6F 6F 72 20
+	   79 6F 75 20 68
+	   61 64 6E 27 74
+	   20 6E 6F 74 69
+	   63 65 64 20 62
+	   65 66 6F 72 65
+	   2E 0D 0A 00
+ 00000548 57 68 65 72 65	scenePrompt4_0 BYTE "Where do you decide to go next? (1) JANITOR'S CLOSET, (2) CAFETERIA, (3) NURSE'S OFFICE, (4) PRINCIPAL'S OFFICE, or (5) LIBRARY: ",0
+	   20 64 6F 20 79
+	   6F 75 20 64 65
+	   63 69 64 65 20
+	   74 6F 20 67 6F
+	   20 6E 65 78 74
+	   3F 20 28 31 29
+	   20 4A 41 4E 49
+	   54 4F 52 27 53
+	   20 43 4C 4F 53
+	   45 54 2C 20 28
+	   32 29 20 43 41
+	   46 45 54 45 52
+	   49 41 2C 20 28
+	   33 29 20 4E 55
+	   52 53 45 27 53
+	   20 4F 46 46 49
+	   43 45 2C 20 28
+	   34 29 20 50 52
+	   49 4E 43 49 50
+	   41 4C 27 53 20
+	   4F 46 46 49 43
+	   45 2C 20 6F 72
+	   20 28 35 29 20
+	   4C 49 42 52 41
+	   52 59 3A 20 00
+ 000005CA 57 68 65 72 65	scenePrompt4_1 BYTE "Where do you decide to go next? (1) JANITOR'S CLOSET, (2) CAFETERIA, (3) NURSE'S OFFICE, (4) PRINCIPAL'S OFFICE, (5) LIBRARY, or (6) CONCEALED DOOR: ",0
+	   20 64 6F 20 79
+	   6F 75 20 64 65
+	   63 69 64 65 20
+	   74 6F 20 67 6F
+	   20 6E 65 78 74
+	   3F 20 28 31 29
+	   20 4A 41 4E 49
+	   54 4F 52 27 53
+	   20 43 4C 4F 53
+	   45 54 2C 20 28
+	   32 29 20 43 41
+	   46 45 54 45 52
+	   49 41 2C 20 28
+	   33 29 20 4E 55
+	   52 53 45 27 53
+	   20 4F 46 46 49
+	   43 45 2C 20 28
+	   34 29 20 50 52
+	   49 4E 43 49 50
+	   41 4C 27 53 20
+	   4F 46 46 49 43
+	   45 2C 20 28 35
+	   29 20 4C 49 42
+	   52 41 52 59 2C
+	   20 6F 72 20 28
+	   36 29 20 43 4F
+	   4E 43 45 41 4C
+	   45 44 20 44 4F
+	   4F 52 3A 20 00
+
+				; scene five
+ 00000660 59 6F 75 20 70	sceneIntro5 BYTE "You pull on the door knob, but it's stuck. The janitor's closet must be locked!",0dh,0ah,0
+	   75 6C 6C 20 6F
+	   6E 20 74 68 65
+	   20 64 6F 6F 72
+	   20 6B 6E 6F 62
+	   2C 20 62 75 74
+	   20 69 74 27 73
+	   20 73 74 75 63
+	   6B 2E 20 54 68
+	   65 20 6A 61 6E
+	   69 74 6F 72 27
+	   73 20 63 6C 6F
+	   73 65 74 20 6D
+	   75 73 74 20 62
+	   65 20 6C 6F 63
+	   6B 65 64 21 0D
+	   0A 00
+ 000006B2 41 20 68 61 6C	scenePrompt5_0 BYTE "A hall monitor sees you attempt to break into the closet and sends you back to detention. You got busted!",0dh,0ah,0
+	   6C 20 6D 6F 6E
+	   69 74 6F 72 20
+	   73 65 65 73 20
+	   79 6F 75 20 61
+	   74 74 65 6D 70
+	   74 20 74 6F 20
+	   62 72 65 61 6B
+	   20 69 6E 74 6F
+	   20 74 68 65 20
+	   63 6C 6F 73 65
+	   74 20 61 6E 64
+	   20 73 65 6E 64
+	   73 20 79 6F 75
+	   20 62 61 63 6B
+	   20 74 6F 20 64
+	   65 74 65 6E 74
+	   69 6F 6E 2E 20
+	   59 6F 75 20 67
+	   6F 74 20 62 75
+	   73 74 65 64 21
+	   0D 0A 00
+ 0000071E 59 6F 75 20 6D	scenePrompt5_1 BYTE "You manage to use the bobby pin you picked up in the cafeteria to pick the lock and break into the closet before anyone spots you.",0dh,0ah,0
+	   61 6E 61 67 65
+	   20 74 6F 20 75
+	   73 65 20 74 68
+	   65 20 62 6F 62
+	   62 79 20 70 69
+	   6E 20 79 6F 75
+	   20 70 69 63 6B
+	   65 64 20 75 70
+	   20 69 6E 20 74
+	   68 65 20 63 61
+	   66 65 74 65 72
+	   69 61 20 74 6F
+	   20 70 69 63 6B
+	   20 74 68 65 20
+	   6C 6F 63 6B 20
+	   61 6E 64 20 62
+	   72 65 61 6B 20
+	   69 6E 74 6F 20
+	   74 68 65 20 63
+	   6C 6F 73 65 74
+	   20 62 65 66 6F
+	   72 65 20 61 6E
+	   79 6F 6E 65 20
+	   73 70 6F 74 73
+	   20 79 6F 75 2E
+	   0D 0A 00
+
+				; scene six
+ 000007A3 59 6F 75 20 72	sceneIntro6 BYTE "You reach the cafeteria, but it's dark and empty inside.",0dh,0ah,0
+	   65 61 63 68 20
+	   74 68 65 20 63
+	   61 66 65 74 65
+	   72 69 61 2C 20
+	   62 75 74 20 69
+	   74 27 73 20 64
+	   61 72 6B 20 61
+	   6E 64 20 65 6D
+	   70 74 79 20 69
+	   6E 73 69 64 65
+	   2E 0D 0A 00
+ 000007DE 59 6F 75 20 73	scenePrompt6 BYTE "You spot a bobby pin on the floor, so you pick it up on your way out.",0dh,0ah,0
+	   70 6F 74 20 61
+	   20 62 6F 62 62
+	   79 20 70 69 6E
+	   20 6F 6E 20 74
+	   68 65 20 66 6C
+	   6F 6F 72 2C 20
+	   73 6F 20 79 6F
+	   75 20 70 69 63
+	   6B 20 69 74 20
+	   75 70 20 6F 6E
+	   20 79 6F 75 72
+	   20 77 61 79 20
+	   6F 75 74 2E 0D
+	   0A 00
+
+				; scene seven
+ 00000826 54 68 65 20 6E	sceneIntro7 BYTE "The nurse asks you if you feel sick, but you're not here because you feel unwell. Instead, you explain your mission to the nurse.",0dh,0ah,0
+	   75 72 73 65 20
+	   61 73 6B 73 20
+	   79 6F 75 20 69
+	   66 20 79 6F 75
+	   20 66 65 65 6C
+	   20 73 69 63 6B
+	   2C 20 62 75 74
+	   20 79 6F 75 27
+	   72 65 20 6E 6F
+	   74 20 68 65 72
+	   65 20 62 65 63
+	   61 75 73 65 20
+	   79 6F 75 20 66
+	   65 65 6C 20 75
+	   6E 77 65 6C 6C
+	   2E 20 49 6E 73
+	   74 65 61 64 2C
+	   20 79 6F 75 20
+	   65 78 70 6C 61
+	   69 6E 20 79 6F
+	   75 72 20 6D 69
+	   73 73 69 6F 6E
+	   20 74 6F 20 74
+	   68 65 20 6E 75
+	   72 73 65 2E 0D
+	   0A 00
+ 000008AA 57 69 74 68 6F	scenePrompt7_0 BYTE "Without any clues or evidence to support your cause, the nurse doesn't believe you and sends you back to detention. You got busted!",0dh,0ah,0
+	   75 74 20 61 6E
+	   79 20 63 6C 75
+	   65 73 20 6F 72
+	   20 65 76 69 64
+	   65 6E 63 65 20
+	   74 6F 20 73 75
+	   70 70 6F 72 74
+	   20 79 6F 75 72
+	   20 63 61 75 73
+	   65 2C 20 74 68
+	   65 20 6E 75 72
+	   73 65 20 64 6F
+	   65 73 6E 27 74
+	   20 62 65 6C 69
+	   65 76 65 20 79
+	   6F 75 20 61 6E
+	   64 20 73 65 6E
+	   64 73 20 79 6F
+	   75 20 62 61 63
+	   6B 20 74 6F 20
+	   64 65 74 65 6E
+	   74 69 6F 6E 2E
+	   20 59 6F 75 20
+	   67 6F 74 20 62
+	   75 73 74 65 64
+	   21 0D 0A 00
+ 00000930 55 73 69 6E 67	scenePrompt7_1 BYTE "Using the clue and evidence you have, you convince the nurse to help you, and she gives you a hall pass to aid you in your search.",0dh,0ah,0
+	   20 74 68 65 20
+	   63 6C 75 65 20
+	   61 6E 64 20 65
+	   76 69 64 65 6E
+	   63 65 20 79 6F
+	   75 20 68 61 76
+	   65 2C 20 79 6F
+	   75 20 63 6F 6E
+	   76 69 6E 63 65
+	   20 74 68 65 20
+	   6E 75 72 73 65
+	   20 74 6F 20 68
+	   65 6C 70 20 79
+	   6F 75 2C 20 61
+	   6E 64 20 73 68
+	   65 20 67 69 76
+	   65 73 20 79 6F
+	   75 20 61 20 68
+	   61 6C 6C 20 70
+	   61 73 73 20 74
+	   6F 20 61 69 64
+	   20 79 6F 75 20
+	   69 6E 20 79 6F
+	   75 72 20 73 65
+	   61 72 63 68 2E
+	   0D 0A 00
+
+				; scene eight
+ 000009B5 59 6F 75 20 61	sceneIntro8 BYTE "You arrive at the principal's office, but the principal is nowhere to be found... he must be somewhere else in the school!",0dh,0ah,0
+	   72 72 69 76 65
+	   20 61 74 20 74
+	   68 65 20 70 72
+	   69 6E 63 69 70
+	   61 6C 27 73 20
+	   6F 66 66 69 63
+	   65 2C 20 62 75
+	   74 20 74 68 65
+	   20 70 72 69 6E
+	   63 69 70 61 6C
+	   20 69 73 20 6E
+	   6F 77 68 65 72
+	   65 20 74 6F 20
+	   62 65 20 66 6F
+	   75 6E 64 2E 2E
+	   2E 20 68 65 20
+	   6D 75 73 74 20
+	   62 65 20 73 6F
+	   6D 65 77 68 65
+	   72 65 20 65 6C
+	   73 65 20 69 6E
+	   20 74 68 65 20
+	   73 63 68 6F 6F
+	   6C 21 0D 0A 00
+ 00000A32 57 69 74 68 6F	scenePrompt8_0 BYTE "Without a hall pass, the principal's receptionist catches you skipping detention and sends you back. You got busted!",0dh,0ah,0
+	   75 74 20 61 20
+	   68 61 6C 6C 20
+	   70 61 73 73 2C
+	   20 74 68 65 20
+	   70 72 69 6E 63
+	   69 70 61 6C 27
+	   73 20 72 65 63
+	   65 70 74 69 6F
+	   6E 69 73 74 20
+	   63 61 74 63 68
+	   65 73 20 79 6F
+	   75 20 73 6B 69
+	   70 70 69 6E 67
+	   20 64 65 74 65
+	   6E 74 69 6F 6E
+	   20 61 6E 64 20
+	   73 65 6E 64 73
+	   20 79 6F 75 20
+	   62 61 63 6B 2E
+	   20 59 6F 75 20
+	   67 6F 74 20 62
+	   75 73 74 65 64
+	   21 0D 0A 00
+ 00000AA9 41 66 74 65 72	scenePrompt8_1 BYTE "After showing her the hall pass the nurse gave you, the principal's receptionist allows you to continue searching the school for the principal",0dh,0ah,0
+	   20 73 68 6F 77
+	   69 6E 67 20 68
+	   65 72 20 74 68
+	   65 20 68 61 6C
+	   6C 20 70 61 73
+	   73 20 74 68 65
+	   20 6E 75 72 73
+	   65 20 67 61 76
+	   65 20 79 6F 75
+	   2C 20 74 68 65
+	   20 70 72 69 6E
+	   63 69 70 61 6C
+	   27 73 20 72 65
+	   63 65 70 74 69
+	   6F 6E 69 73 74
+	   20 61 6C 6C 6F
+	   77 73 20 79 6F
+	   75 20 74 6F 20
+	   63 6F 6E 74 69
+	   6E 75 65 20 73
+	   65 61 72 63 68
+	   69 6E 67 20 74
+	   68 65 20 73 63
+	   68 6F 6F 6C 20
+	   66 6F 72 20 74
+	   68 65 20 70 72
+	   69 6E 63 69 70
+	   61 6C 0D 0A 00
+
+				; scene nine
+ 00000B3A 41 73 20 79 6F	sceneIntro9 BYTE "As you enter the janitor's closet, you hear a mop bucket rolling down the hallway... the janitor is coming!",0dh,0ah,0
+	   75 20 65 6E 74
+	   65 72 20 74 68
+	   65 20 6A 61 6E
+	   69 74 6F 72 27
+	   73 20 63 6C 6F
+	   73 65 74 2C 20
+	   79 6F 75 20 68
+	   65 61 72 20 61
+	   20 6D 6F 70 20
+	   62 75 63 6B 65
+	   74 20 72 6F 6C
+	   6C 69 6E 67 20
+	   64 6F 77 6E 20
+	   74 68 65 20 68
+	   61 6C 6C 77 61
+	   79 2E 2E 2E 20
+	   74 68 65 20 6A
+	   61 6E 69 74 6F
+	   72 20 69 73 20
+	   63 6F 6D 69 6E
+	   67 21 0D 0A 00
+ 00000BA8 51 75 69 63 6B	scenePrompt9 BYTE "Quick! Where do you look for evidence? (1) SHELF, (2) TOOLBOX, or (3) CABINET: ",0
+	   21 20 57 68 65
+	   72 65 20 64 6F
+	   20 79 6F 75 20
+	   6C 6F 6F 6B 20
+	   66 6F 72 20 65
+	   76 69 64 65 6E
+	   63 65 3F 20 28
+	   31 29 20 53 48
+	   45 4C 46 2C 20
+	   28 32 29 20 54
+	   4F 4F 4C 42 4F
+	   58 2C 20 6F 72
+	   20 28 33 29 20
+	   43 41 42 49 4E
+	   45 54 3A 20 00
+
+				; scene ten
+ 00000BF8 59 6F 75 20 66	sceneIntro10 BYTE "You find a crumpled piece of paper taped to the bottom of one of the shelves. You open it to find that it's a confession note signed by the notorious class prankster. This could clear your name!",0dh,0ah,0
+	   69 6E 64 20 61
+	   20 63 72 75 6D
+	   70 6C 65 64 20
+	   70 69 65 63 65
+	   20 6F 66 20 70
+	   61 70 65 72 20
+	   74 61 70 65 64
+	   20 74 6F 20 74
+	   68 65 20 62 6F
+	   74 74 6F 6D 20
+	   6F 66 20 6F 6E
+	   65 20 6F 66 20
+	   74 68 65 20 73
+	   68 65 6C 76 65
+	   73 2E 20 59 6F
+	   75 20 6F 70 65
+	   6E 20 69 74 20
+	   74 6F 20 66 69
+	   6E 64 20 74 68
+	   61 74 20 69 74
+	   27 73 20 61 20
+	   63 6F 6E 66 65
+	   73 73 69 6F 6E
+	   20 6E 6F 74 65
+	   20 73 69 67 6E
+	   65 64 20 62 79
+	   20 74 68 65 20
+	   6E 6F 74 6F 72
+	   69 6F 75 73 20
+	   63 6C 61 73 73
+	   20 70 72 61 6E
+	   6B 73 74 65 72
+	   2E 20 54 68 69
+	   73 20 63 6F 75
+	   6C 64 20 63 6C
+	   65 61 72 20 79
+	   6F 75 72 20 6E
+	   61 6D 65 21 0D
+	   0A 00
+ 00000CBD 54 68 65 20 6A	scenePrompt10 BYTE "The janitor suddenly enters the closet and catches you looking through his stuff. However, using the evidence you found, you convince him to let you go without any trouble.",0dh,0ah,0
+	   61 6E 69 74 6F
+	   72 20 73 75 64
+	   64 65 6E 6C 79
+	   20 65 6E 74 65
+	   72 73 20 74 68
+	   65 20 63 6C 6F
+	   73 65 74 20 61
+	   6E 64 20 63 61
+	   74 63 68 65 73
+	   20 79 6F 75 20
+	   6C 6F 6F 6B 69
+	   6E 67 20 74 68
+	   72 6F 75 67 68
+	   20 68 69 73 20
+	   73 74 75 66 66
+	   2E 20 48 6F 77
+	   65 76 65 72 2C
+	   20 75 73 69 6E
+	   67 20 74 68 65
+	   20 65 76 69 64
+	   65 6E 63 65 20
+	   79 6F 75 20 66
+	   6F 75 6E 64 2C
+	   20 79 6F 75 20
+	   63 6F 6E 76 69
+	   6E 63 65 20 68
+	   69 6D 20 74 6F
+	   20 6C 65 74 20
+	   79 6F 75 20 67
+	   6F 20 77 69 74
+	   68 6F 75 74 20
+	   61 6E 79 20 74
+	   72 6F 75 62 6C
+	   65 2E 0D 0A 00
+
+				; scene eleven
+ 00000D6C 59 6F 75 20 6F	sceneIntro11 BYTE "You open the toolbox to discover... tools.",0dh,0ah,0
+	   70 65 6E 20 74
+	   68 65 20 74 6F
+	   6F 6C 62 6F 78
+	   20 74 6F 20 64
+	   69 73 63 6F 76
+	   65 72 2E 2E 2E
+	   20 74 6F 6F 6C
+	   73 2E 0D 0A 00
+ 00000D99 54 68 65 20 6A	scenePrompt11 BYTE "The janitor yells at you for breaking into his closet and sends you back to detention. You got busted!",0dh,0ah,0
+	   61 6E 69 74 6F
+	   72 20 79 65 6C
+	   6C 73 20 61 74
+	   20 79 6F 75 20
+	   66 6F 72 20 62
+	   72 65 61 6B 69
+	   6E 67 20 69 6E
+	   74 6F 20 68 69
+	   73 20 63 6C 6F
+	   73 65 74 20 61
+	   6E 64 20 73 65
+	   6E 64 73 20 79
+	   6F 75 20 62 61
+	   63 6B 20 74 6F
+	   20 64 65 74 65
+	   6E 74 69 6F 6E
+	   2E 20 59 6F 75
+	   20 67 6F 74 20
+	   62 75 73 74 65
+	   64 21 0D 0A 00
+
+				; scene twelve
+ 00000E02 59 6F 75 20 6F	sceneIntro12 BYTE "You open the cabinet to discover... cleaning supplies.",0dh,0ah,0
+	   70 65 6E 20 74
+	   68 65 20 63 61
+	   62 69 6E 65 74
+	   20 74 6F 20 64
+	   69 73 63 6F 76
+	   65 72 2E 2E 2E
+	   20 63 6C 65 61
+	   6E 69 6E 67 20
+	   73 75 70 70 6C
+	   69 65 73 2E 0D
+	   0A 00
+ 00000E3B 54 68 65 20 6A	scenePrompt12 BYTE "The janitor yells at you for breaking into his closet and sends you back to detention. You got busted!",0dh,0ah,0
+	   61 6E 69 74 6F
+	   72 20 79 65 6C
+	   6C 73 20 61 74
+	   20 79 6F 75 20
+	   66 6F 72 20 62
+	   72 65 61 6B 69
+	   6E 67 20 69 6E
+	   74 6F 20 68 69
+	   73 20 63 6C 6F
+	   73 65 74 20 61
+	   6E 64 20 73 65
+	   6E 64 73 20 79
+	   6F 75 20 62 61
+	   63 6B 20 74 6F
+	   20 64 65 74 65
+	   6E 74 69 6F 6E
+	   2E 20 59 6F 75
+	   20 67 6F 74 20
+	   62 75 73 74 65
+	   64 21 0D 0A 00
+
+				; scene thirteen
+ 00000EA4 41 73 20 79 6F	sceneIntro13 BYTE "As you enter the library, you and the librarian immediately make eye contact. He looks a bit rattled... he probably doesn't get visited by many students.",0dh,0ah,0
+	   75 20 65 6E 74
+	   65 72 20 74 68
+	   65 20 6C 69 62
+	   72 61 72 79 2C
+	   20 79 6F 75 20
+	   61 6E 64 20 74
+	   68 65 20 6C 69
+	   62 72 61 72 69
+	   61 6E 20 69 6D
+	   6D 65 64 69 61
+	   74 65 6C 79 20
+	   6D 61 6B 65 20
+	   65 79 65 20 63
+	   6F 6E 74 61 63
+	   74 2E 20 48 65
+	   20 6C 6F 6F 6B
+	   73 20 61 20 62
+	   69 74 20 72 61
+	   74 74 6C 65 64
+	   2E 2E 2E 20 68
+	   65 20 70 72 6F
+	   62 61 62 6C 79
+	   20 64 6F 65 73
+	   6E 27 74 20 67
+	   65 74 20 76 69
+	   73 69 74 65 64
+	   20 62 79 20 6D
+	   61 6E 79 20 73
+	   74 75 64 65 6E
+	   74 73 2E 0D 0A
+	   00
+ 00000F40 57 69 74 68 6F	scenePrompt13_0 BYTE "Without a hall pass, the librarian catches you skipping detention and sends you back. You got busted!",0dh,0ah,0
+	   75 74 20 61 20
+	   68 61 6C 6C 20
+	   70 61 73 73 2C
+	   20 74 68 65 20
+	   6C 69 62 72 61
+	   72 69 61 6E 20
+	   63 61 74 63 68
+	   65 73 20 79 6F
+	   75 20 73 6B 69
+	   70 70 69 6E 67
+	   20 64 65 74 65
+	   6E 74 69 6F 6E
+	   20 61 6E 64 20
+	   73 65 6E 64 73
+	   20 79 6F 75 20
+	   62 61 63 6B 2E
+	   20 59 6F 75 20
+	   67 6F 74 20 62
+	   75 73 74 65 64
+	   21 0D 0A 00
+ 00000FA8 41 66 74 65 72	scenePrompt13_1 BYTE "After showing him your hall pass, you ask the librarian for help finding the principal. He informs you that the principal is in the hidden staff lounge. Do you... (1) ASK FOR DIRECTIONS or (2) RETURN TO THE HALLWAY: ",0
+	   20 73 68 6F 77
+	   69 6E 67 20 68
+	   69 6D 20 79 6F
+	   75 72 20 68 61
+	   6C 6C 20 70 61
+	   73 73 2C 20 79
+	   6F 75 20 61 73
+	   6B 20 74 68 65
+	   20 6C 69 62 72
+	   61 72 69 61 6E
+	   20 66 6F 72 20
+	   68 65 6C 70 20
+	   66 69 6E 64 69
+	   6E 67 20 74 68
+	   65 20 70 72 69
+	   6E 63 69 70 61
+	   6C 2E 20 48 65
+	   20 69 6E 66 6F
+	   72 6D 73 20 79
+	   6F 75 20 74 68
+	   61 74 20 74 68
+	   65 20 70 72 69
+	   6E 63 69 70 61
+	   6C 20 69 73 20
+	   69 6E 20 74 68
+	   65 20 68 69 64
+	   64 65 6E 20 73
+	   74 61 66 66 20
+	   6C 6F 75 6E 67
+	   65 2E 20 44 6F
+	   20 79 6F 75 2E
+	   2E 2E 20 28 31
+	   29 20 41 53 4B
+	   20 46 4F 52 20
+	   44 49 52 45 43
+	   54 49 4F 4E 53
+	   20 6F 72 20 28
+	   32 29 20 52 45
+	   54 55 52 4E 20
+	   54 4F 20 54 48
+	   45 20 48 41 4C
+	   4C 57 41 59 3A
+	   20 00
+
+				; scene fourteen
+ 00001081 54 68 65 20 6C	sceneIntro14 BYTE "The librarian scoffs at you, saying 'Why would I tell a student where the HIDDEN staff lounge is? I'm not telling you.'",0dh,0ah,0
+	   69 62 72 61 72
+	   69 61 6E 20 73
+	   63 6F 66 66 73
+	   20 61 74 20 79
+	   6F 75 2C 20 73
+	   61 79 69 6E 67
+	   20 27 57 68 79
+	   20 77 6F 75 6C
+	   64 20 49 20 74
+	   65 6C 6C 20 61
+	   20 73 74 75 64
+	   65 6E 74 20 77
+	   68 65 72 65 20
+	   74 68 65 20 48
+	   49 44 44 45 4E
+	   20 73 74 61 66
+	   66 20 6C 6F 75
+	   6E 67 65 20 69
+	   73 3F 20 49 27
+	   6D 20 6E 6F 74
+	   20 74 65 6C 6C
+	   69 6E 67 20 79
+	   6F 75 2E 27 0D
+	   0A 00
+ 000010FB 44 6F 20 79 6F	scenePrompt14 BYTE "Do you... (1) CONTINUE PLEADING, (2) GLARE AT HIM, or (3) RETURN TO THE HALLWAY: ",0
+	   75 2E 2E 2E 20
+	   28 31 29 20 43
+	   4F 4E 54 49 4E
+	   55 45 20 50 4C
+	   45 41 44 49 4E
+	   47 2C 20 28 32
+	   29 20 47 4C 41
+	   52 45 20 41 54
+	   20 48 49 4D 2C
+	   20 6F 72 20 28
+	   33 29 20 52 45
+	   54 55 52 4E 20
+	   54 4F 20 54 48
+	   45 20 48 41 4C
+	   4C 57 41 59 3A
+	   20 00
+
+				; scene fifteen
+ 0000114D 59 6F 75 20 63	sceneIntro15 BYTE "You can tell your excessive pleading annoys the librarian, so you decide to get louder, and louder, and louder, until...",0dh,0ah,0
+	   61 6E 20 74 65
+	   6C 6C 20 79 6F
+	   75 72 20 65 78
+	   63 65 73 73 69
+	   76 65 20 70 6C
+	   65 61 64 69 6E
+	   67 20 61 6E 6E
+	   6F 79 73 20 74
+	   68 65 20 6C 69
+	   62 72 61 72 69
+	   61 6E 2C 20 73
+	   6F 20 79 6F 75
+	   20 64 65 63 69
+	   64 65 20 74 6F
+	   20 67 65 74 20
+	   6C 6F 75 64 65
+	   72 2C 20 61 6E
+	   64 20 6C 6F 75
+	   64 65 72 2C 20
+	   61 6E 64 20 6C
+	   6F 75 64 65 72
+	   2C 20 75 6E 74
+	   69 6C 2E 2E 2E
+	   0D 0A 00
+ 000011C8 48 65 20 64 65	scenePrompt15 BYTE "He decides to send you back to detention for violating the library noise policy. You got busted!",0dh,0ah,0
+	   63 69 64 65 73
+	   20 74 6F 20 73
+	   65 6E 64 20 79
+	   6F 75 20 62 61
+	   63 6B 20 74 6F
+	   20 64 65 74 65
+	   6E 74 69 6F 6E
+	   20 66 6F 72 20
+	   76 69 6F 6C 61
+	   74 69 6E 67 20
+	   74 68 65 20 6C
+	   69 62 72 61 72
+	   79 20 6E 6F 69
+	   73 65 20 70 6F
+	   6C 69 63 79 2E
+	   20 59 6F 75 20
+	   67 6F 74 20 62
+	   75 73 74 65 64
+	   21 0D 0A 00
+
+				; scene sixteen
+ 0000122B 59 6F 75 20 63	sceneIntro16 BYTE "You can tell your fierce glare makes the librarian uncomfortable, so you keep glaring, and glearing, and glaring, until...",0dh,0ah,0
+	   61 6E 20 74 65
+	   6C 6C 20 79 6F
+	   75 72 20 66 69
+	   65 72 63 65 20
+	   67 6C 61 72 65
+	   20 6D 61 6B 65
+	   73 20 74 68 65
+	   20 6C 69 62 72
+	   61 72 69 61 6E
+	   20 75 6E 63 6F
+	   6D 66 6F 72 74
+	   61 62 6C 65 2C
+	   20 73 6F 20 79
+	   6F 75 20 6B 65
+	   65 70 20 67 6C
+	   61 72 69 6E 67
+	   2C 20 61 6E 64
+	   20 67 6C 65 61
+	   72 69 6E 67 2C
+	   20 61 6E 64 20
+	   67 6C 61 72 69
+	   6E 67 2C 20 75
+	   6E 74 69 6C 2E
+	   2E 2E 0D 0A 00
+ 000012A8 48 65 20 66 69	scenePrompt16 BYTE "He finally blurts out, 'OKAY FINE! The staff lounge is in Room 475. The keypad code is 2536. Now LEAVE ME ALONE!'",0dh,0ah,0
+	   6E 61 6C 6C 79
+	   20 62 6C 75 72
+	   74 73 20 6F 75
+	   74 2C 20 27 4F
+	   4B 41 59 20 46
+	   49 4E 45 21 20
+	   54 68 65 20 73
+	   74 61 66 66 20
+	   6C 6F 75 6E 67
+	   65 20 69 73 20
+	   69 6E 20 52 6F
+	   6F 6D 20 34 37
+	   35 2E 20 54 68
+	   65 20 6B 65 79
+	   70 61 64 20 63
+	   6F 64 65 20 69
+	   73 20 32 35 33
+	   36 2E 20 4E 6F
+	   77 20 4C 45 41
+	   56 45 20 4D 45
+	   20 41 4C 4F 4E
+	   45 21 27 0D 0A
+	   00
+
+				; scene seventeen
+ 0000131C 59 6F 75 20 70	sceneIntro17 BYTE "You pull on the door knob, but it's stuck. The concealed door must be locked!",0dh,0ah,0
+	   75 6C 6C 20 6F
+	   6E 20 74 68 65
+	   20 64 6F 6F 72
+	   20 6B 6E 6F 62
+	   2C 20 62 75 74
+	   20 69 74 27 73
+	   20 73 74 75 63
+	   6B 2E 20 54 68
+	   65 20 63 6F 6E
+	   63 65 61 6C 65
+	   64 20 64 6F 6F
+	   72 20 6D 75 73
+	   74 20 62 65 20
+	   6C 6F 63 6B 65
+	   64 21 0D 0A 00
+ 0000136C 41 20 68 61 6C	scenePrompt17_0 BYTE "A hall monitor sees you attempt to break into the staff-only area and sends you back to detention. You got busted!",0dh,0ah,0
+	   6C 20 6D 6F 6E
+	   69 74 6F 72 20
+	   73 65 65 73 20
+	   79 6F 75 20 61
+	   74 74 65 6D 70
+	   74 20 74 6F 20
+	   62 72 65 61 6B
+	   20 69 6E 74 6F
+	   20 74 68 65 20
+	   73 74 61 66 66
+	   2D 6F 6E 6C 79
+	   20 61 72 65 61
+	   20 61 6E 64 20
+	   73 65 6E 64 73
+	   20 79 6F 75 20
+	   62 61 63 6B 20
+	   74 6F 20 64 65
+	   74 65 6E 74 69
+	   6F 6E 2E 20 59
+	   6F 75 20 67 6F
+	   74 20 62 75 73
+	   74 65 64 21 0D
+	   0A 00
+ 000013E1 59 6F 75 20 6D	scenePrompt17_1 BYTE "You manage to use the bobby pin you picked up in the cafeteria to pick the lock and break into the staff-only area before anyone spots you",0dh,0ah,0
+	   61 6E 61 67 65
+	   20 74 6F 20 75
+	   73 65 20 74 68
+	   65 20 62 6F 62
+	   62 79 20 70 69
+	   6E 20 79 6F 75
+	   20 70 69 63 6B
+	   65 64 20 75 70
+	   20 69 6E 20 74
+	   68 65 20 63 61
+	   66 65 74 65 72
+	   69 61 20 74 6F
+	   20 70 69 63 6B
+	   20 74 68 65 20
+	   6C 6F 63 6B 20
+	   61 6E 64 20 62
+	   72 65 61 6B 20
+	   69 6E 74 6F 20
+	   74 68 65 20 73
+	   74 61 66 66 2D
+	   6F 6E 6C 79 20
+	   61 72 65 61 20
+	   62 65 66 6F 72
+	   65 20 61 6E 79
+	   6F 6E 65 20 73
+	   70 6F 74 73 20
+	   79 6F 75 0D 0A
+	   00
+
+				; scene eighteen
+ 0000146E 59 6F 75 20 6F	sceneIntro18 BYTE "You open the door and enter a shady corridor. In front of you, there are three doors.",0dh,0ah,0
+	   70 65 6E 20 74
+	   68 65 20 64 6F
+	   6F 72 20 61 6E
+	   64 20 65 6E 74
+	   65 72 20 61 20
+	   73 68 61 64 79
+	   20 63 6F 72 72
+	   69 64 6F 72 2E
+	   20 49 6E 20 66
+	   72 6F 6E 74 20
+	   6F 66 20 79 6F
+	   75 2C 20 74 68
+	   65 72 65 20 61
+	   72 65 20 74 68
+	   72 65 65 20 64
+	   6F 6F 72 73 2E
+	   0D 0A 00
+ 000014C6 57 68 69 63 68	scenePrompt18 BYTE "Which one do you approach? (1) ROOM 375, (2) ROOM 425, or (3) ROOM 475: ",0
+	   20 6F 6E 65 20
+	   64 6F 20 79 6F
+	   75 20 61 70 70
+	   72 6F 61 63 68
+	   3F 20 28 31 29
+	   20 52 4F 4F 4D
+	   20 33 37 35 2C
+	   20 28 32 29 20
+	   52 4F 4F 4D 20
+	   34 32 35 2C 20
+	   6F 72 20 28 33
+	   29 20 52 4F 4F
+	   4D 20 34 37 35
+	   3A 20 00
+
+				; scene nineteen
+ 0000150F 59 6F 75 20 74	sceneIntro19 BYTE "You turn the doorknob to discover... a printer and a fax machine.",0dh,0ah,0
+	   75 72 6E 20 74
+	   68 65 20 64 6F
+	   6F 72 6B 6E 6F
+	   62 20 74 6F 20
+	   64 69 73 63 6F
+	   76 65 72 2E 2E
+	   2E 20 61 20 70
+	   72 69 6E 74 65
+	   72 20 61 6E 64
+	   20 61 20 66 61
+	   78 20 6D 61 63
+	   68 69 6E 65 2E
+	   0D 0A 00
+ 00001553 53 74 61 6E 64	scenePrompt19 BYTE "Standing at the printer is the detention monitor! She looks up and recognizes you. Uh oh...",0dh,0ah,0
+	   69 6E 67 20 61
+	   74 20 74 68 65
+	   20 70 72 69 6E
+	   74 65 72 20 69
+	   73 20 74 68 65
+	   20 64 65 74 65
+	   6E 74 69 6F 6E
+	   20 6D 6F 6E 69
+	   74 6F 72 21 20
+	   53 68 65 20 6C
+	   6F 6F 6B 73 20
+	   75 70 20 61 6E
+	   64 20 72 65 63
+	   6F 67 6E 69 7A
+	   65 73 20 79 6F
+	   75 2E 20 55 68
+	   20 6F 68 2E 2E
+	   2E 0D 0A 00
+ 000015B1 54 68 65 20 64	endingOne BYTE "The detention monitor drags you back to detention. You were assigned another detention for breaking into a staff-only area of the school. GAME OVER.",0dh,0ah,0
+	   65 74 65 6E 74
+	   69 6F 6E 20 6D
+	   6F 6E 69 74 6F
+	   72 20 64 72 61
+	   67 73 20 79 6F
+	   75 20 62 61 63
+	   6B 20 74 6F 20
+	   64 65 74 65 6E
+	   74 69 6F 6E 2E
+	   20 59 6F 75 20
+	   77 65 72 65 20
+	   61 73 73 69 67
+	   6E 65 64 20 61
+	   6E 6F 74 68 65
+	   72 20 64 65 74
+	   65 6E 74 69 6F
+	   6E 20 66 6F 72
+	   20 62 72 65 61
+	   6B 69 6E 67 20
+	   69 6E 74 6F 20
+	   61 20 73 74 61
+	   66 66 2D 6F 6E
+	   6C 79 20 61 72
+	   65 61 20 6F 66
+	   20 74 68 65 20
+	   73 63 68 6F 6F
+	   6C 2E 20 47 41
+	   4D 45 20 4F 56
+	   45 52 2E 0D 0A
+	   00
+
+				; scene twenty
+ 00001648 59 6F 75 20 74	sceneIntro20 BYTE "You turn the doorknob to discover... a storage supply closet.",0dh,0ah,0
+	   75 72 6E 20 74
+	   68 65 20 64 6F
+	   6F 72 6B 6E 6F
+	   62 20 74 6F 20
+	   64 69 73 63 6F
+	   76 65 72 2E 2E
+	   2E 20 61 20 73
+	   74 6F 72 61 67
+	   65 20 73 75 70
+	   70 6C 79 20 63
+	   6C 6F 73 65 74
+	   2E 0D 0A 00
+ 00001688 4E 6F 74 68 69	scenePrompt20 BYTE "Nothing in here but toilet paper rolls, extra desks, and boxes of whiteboard markers. You return to the corridor.",0dh,0ah,0
+	   6E 67 20 69 6E
+	   20 68 65 72 65
+	   20 62 75 74 20
+	   74 6F 69 6C 65
+	   74 20 70 61 70
+	   65 72 20 72 6F
+	   6C 6C 73 2C 20
+	   65 78 74 72 61
+	   20 64 65 73 6B
+	   73 2C 20 61 6E
+	   64 20 62 6F 78
+	   65 73 20 6F 66
+	   20 77 68 69 74
+	   65 62 6F 61 72
+	   64 20 6D 61 72
+	   6B 65 72 73 2E
+	   20 59 6F 75 20
+	   72 65 74 75 72
+	   6E 20 74 6F 20
+	   74 68 65 20 63
+	   6F 72 72 69 64
+	   6F 72 2E 0D 0A
+	   00
+
+				; scene twenty one
+ 000016FC 59 6F 75 20 70	sceneIntro21 BYTE "You pull on the door knob, but it's stuck. The staff lounge must be locked!",0dh,0ah,0
+	   75 6C 6C 20 6F
+	   6E 20 74 68 65
+	   20 64 6F 6F 72
+	   20 6B 6E 6F 62
+	   2C 20 62 75 74
+	   20 69 74 27 73
+	   20 73 74 75 63
+	   6B 2E 20 54 68
+	   65 20 73 74 61
+	   66 66 20 6C 6F
+	   75 6E 67 65 20
+	   6D 75 73 74 20
+	   62 65 20 6C 6F
+	   63 6B 65 64 21
+	   0D 0A 00
+ 0000174A 59 6F 75 20 6D	scenePrompt21 BYTE "You must enter a code on the keypad to unlock it, but what code do you enter? (1) 2635, (2) 2365, (3) 2536, or (4) 2356: ",0
+	   75 73 74 20 65
+	   6E 74 65 72 20
+	   61 20 63 6F 64
+	   65 20 6F 6E 20
+	   74 68 65 20 6B
+	   65 79 70 61 64
+	   20 74 6F 20 75
+	   6E 6C 6F 63 6B
+	   20 69 74 2C 20
+	   62 75 74 20 77
+	   68 61 74 20 63
+	   6F 64 65 20 64
+	   6F 20 79 6F 75
+	   20 65 6E 74 65
+	   72 3F 20 28 31
+	   29 20 32 36 33
+	   35 2C 20 28 32
+	   29 20 32 33 36
+	   35 2C 20 28 33
+	   29 20 32 35 33
+	   36 2C 20 6F 72
+	   20 28 34 29 20
+	   32 33 35 36 3A
+	   20 00
+
+				; scene twenty two
+ 000017C4 54 68 65 20 63	sceneIntro22 BYTE "The combination code you entered was incorrect.",0dh,0ah,0
+	   6F 6D 62 69 6E
+	   61 74 69 6F 6E
+	   20 63 6F 64 65
+	   20 79 6F 75 20
+	   65 6E 74 65 72
+	   65 64 20 77 61
+	   73 20 69 6E 63
+	   6F 72 72 65 63
+	   74 2E 0D 0A 00
+ 000017F6 59 6F 75 20 6F	scenePrompt22_0 BYTE "You only have one more attempt to enter the correct code before an alarm bell sounds.",0dh,0ah,0
+	   6E 6C 79 20 68
+	   61 76 65 20 6F
+	   6E 65 20 6D 6F
+	   72 65 20 61 74
+	   74 65 6D 70 74
+	   20 74 6F 20 65
+	   6E 74 65 72 20
+	   74 68 65 20 63
+	   6F 72 72 65 63
+	   74 20 63 6F 64
+	   65 20 62 65 66
+	   6F 72 65 20 61
+	   6E 20 61 6C 61
+	   72 6D 20 62 65
+	   6C 6C 20 73 6F
+	   75 6E 64 73 2E
+	   0D 0A 00
+ 0000184E 54 68 65 20 70	scenePrompt22_1 BYTE "The principal opens the door to find you attempting to break into the staff lounge!",0dh,0ah,0
+	   72 69 6E 63 69
+	   70 61 6C 20 6F
+	   70 65 6E 73 20
+	   74 68 65 20 64
+	   6F 6F 72 20 74
+	   6F 20 66 69 6E
+	   64 20 79 6F 75
+	   20 61 74 74 65
+	   6D 70 74 69 6E
+	   67 20 74 6F 20
+	   62 72 65 61 6B
+	   20 69 6E 74 6F
+	   20 74 68 65 20
+	   73 74 61 66 66
+	   20 6C 6F 75 6E
+	   67 65 21 0D 0A
+	   00
+
+				; scene twenty three
+ 000018A4 54 68 65 20 64	sceneIntro23 BYTE "The door suddenly opens, and you look up to see an angry principal.",0dh,0ah,0 
+	   6F 6F 72 20 73
+	   75 64 64 65 6E
+	   6C 79 20 6F 70
+	   65 6E 73 2C 20
+	   61 6E 64 20 79
+	   6F 75 20 6C 6F
+	   6F 6B 20 75 70
+	   20 74 6F 20 73
+	   65 65 20 61 6E
+	   20 61 6E 67 72
+	   79 20 70 72 69
+	   6E 63 69 70 61
+	   6C 2E 0D 0A 00
+ 000018EA 42 65 66 6F 72	scenePrompt23 BYTE "Before you get the chance to explain yourself, he yells, 'YOU! You are supposed to be in detention for putting graffiti on my car!",0dh,0ah,0
+	   65 20 79 6F 75
+	   20 67 65 74 20
+	   74 68 65 20 63
+	   68 61 6E 63 65
+	   20 74 6F 20 65
+	   78 70 6C 61 69
+	   6E 20 79 6F 75
+	   72 73 65 6C 66
+	   2C 20 68 65 20
+	   79 65 6C 6C 73
+	   2C 20 27 59 4F
+	   55 21 20 59 6F
+	   75 20 61 72 65
+	   20 73 75 70 70
+	   6F 73 65 64 20
+	   74 6F 20 62 65
+	   20 69 6E 20 64
+	   65 74 65 6E 74
+	   69 6F 6E 20 66
+	   6F 72 20 70 75
+	   74 74 69 6E 67
+	   20 67 72 61 66
+	   66 69 74 69 20
+	   6F 6E 20 6D 79
+	   20 63 61 72 21
+	   0D 0A 00
+ 0000196F 54 68 65 20 70	endingTwo BYTE "The principal drags you back to detention, where you spend the afternoon. You were assigned another detention for breaking into a staff-only area of the school. GAME OVER.",0dh,0ah,0
+	   72 69 6E 63 69
+	   70 61 6C 20 64
+	   72 61 67 73 20
+	   79 6F 75 20 62
+	   61 63 6B 20 74
+	   6F 20 64 65 74
+	   65 6E 74 69 6F
+	   6E 2C 20 77 68
+	   65 72 65 20 79
+	   6F 75 20 73 70
+	   65 6E 64 20 74
+	   68 65 20 61 66
+	   74 65 72 6E 6F
+	   6F 6E 2E 20 59
+	   6F 75 20 77 65
+	   72 65 20 61 73
+	   73 69 67 6E 65
+	   64 20 61 6E 6F
+	   74 68 65 72 20
+	   64 65 74 65 6E
+	   74 69 6F 6E 20
+	   66 6F 72 20 62
+	   72 65 61 6B 69
+	   6E 67 20 69 6E
+	   74 6F 20 61 20
+	   73 74 61 66 66
+	   2D 6F 6E 6C 79
+	   20 61 72 65 61
+	   20 6F 66 20 74
+	   68 65 20 73 63
+	   68 6F 6F 6C 2E
+	   20 47 41 4D 45
+	   20 4F 56 45 52
+	   2E 0D 0A 00
+
+				; scene twenty four
+ 00001A1D 59 6F 75 20 74	sceneIntro24 BYTE "You turn the unlocked doorknob. Seated at a table in the corner of the lounge is the principal, who is still chewing on his PB & J sandwich.",0dh,0ah,0
+	   75 72 6E 20 74
+	   68 65 20 75 6E
+	   6C 6F 63 6B 65
+	   64 20 64 6F 6F
+	   72 6B 6E 6F 62
+	   2E 20 53 65 61
+	   74 65 64 20 61
+	   74 20 61 20 74
+	   61 62 6C 65 20
+	   69 6E 20 74 68
+	   65 20 63 6F 72
+	   6E 65 72 20 6F
+	   66 20 74 68 65
+	   20 6C 6F 75 6E
+	   67 65 20 69 73
+	   20 74 68 65 20
+	   70 72 69 6E 63
+	   69 70 61 6C 2C
+	   20 77 68 6F 20
+	   69 73 20 73 74
+	   69 6C 6C 20 63
+	   68 65 77 69 6E
+	   67 20 6F 6E 20
+	   68 69 73 20 50
+	   42 20 26 20 4A
+	   20 73 61 6E 64
+	   77 69 63 68 2E
+	   0D 0A 00
+ 00001AAC 57 68 61 74 20	scenePrompt24 BYTE "What do you say? (1) 'Umm... good afternoon, sir.' or (2) 'Yo, what's good Mr. Principal?': ",0
+	   64 6F 20 79 6F
+	   75 20 73 61 79
+	   3F 20 28 31 29
+	   20 27 55 6D 6D
+	   2E 2E 2E 20 67
+	   6F 6F 64 20 61
+	   66 74 65 72 6E
+	   6F 6F 6E 2C 20
+	   73 69 72 2E 27
+	   20 6F 72 20 28
+	   32 29 20 27 59
+	   6F 2C 20 77 68
+	   61 74 27 73 20
+	   67 6F 6F 64 20
+	   4D 72 2E 20 50
+	   72 69 6E 63 69
+	   70 61 6C 3F 27
+	   3A 20 00
+
+				; scene twenty five
+ 00001B09 54 68 65 20 70	sceneIntro25 BYTE "The principal calmly looks up, saying 'What are you doing here? Who let you in here?'",0dh,0ah,0
+	   72 69 6E 63 69
+	   70 61 6C 20 63
+	   61 6C 6D 6C 79
+	   20 6C 6F 6F 6B
+	   73 20 75 70 2C
+	   20 73 61 79 69
+	   6E 67 20 27 57
+	   68 61 74 20 61
+	   72 65 20 79 6F
+	   75 20 64 6F 69
+	   6E 67 20 68 65
+	   72 65 3F 20 57
+	   68 6F 20 6C 65
+	   74 20 79 6F 75
+	   20 69 6E 20 68
+	   65 72 65 3F 27
+	   0D 0A 00
+ 00001B61 59 6F 75 20 72	scenePrompt25 BYTE "You respond by saying... (1) 'Well, I'd like to prove my innocence to you' or (2) 'Well, the thing is... I'M INNOCENT! YOU CAN'T KEEP ME HERE!': ",0dh,0ah,0
+	   65 73 70 6F 6E
+	   64 20 62 79 20
+	   73 61 79 69 6E
+	   67 2E 2E 2E 20
+	   28 31 29 20 27
+	   57 65 6C 6C 2C
+	   20 49 27 64 20
+	   6C 69 6B 65 20
+	   74 6F 20 70 72
+	   6F 76 65 20 6D
+	   79 20 69 6E 6E
+	   6F 63 65 6E 63
+	   65 20 74 6F 20
+	   79 6F 75 27 20
+	   6F 72 20 28 32
+	   29 20 27 57 65
+	   6C 6C 2C 20 74
+	   68 65 20 74 68
+	   69 6E 67 20 69
+	   73 2E 2E 2E 20
+	   49 27 4D 20 49
+	   4E 4E 4F 43 45
+	   4E 54 21 20 59
+	   4F 55 20 43 41
+	   4E 27 54 20 4B
+	   45 45 50 20 4D
+	   45 20 48 45 52
+	   45 21 27 3A 20
+	   0D 0A 00
+
+				; scene twenty six
+ 00001BF5 42 65 63 61 75	sceneIntro26 BYTE "Because you approached the principal respectfully, he decides to hear what you have to say.",0dh,0ah,0
+	   73 65 20 79 6F
+	   75 20 61 70 70
+	   72 6F 61 63 68
+	   65 64 20 74 68
+	   65 20 70 72 69
+	   6E 63 69 70 61
+	   6C 20 72 65 73
+	   70 65 63 74 66
+	   75 6C 6C 79 2C
+	   20 68 65 20 64
+	   65 63 69 64 65
+	   73 20 74 6F 20
+	   68 65 61 72 20
+	   77 68 61 74 20
+	   79 6F 75 20 68
+	   61 76 65 20 74
+	   6F 20 73 61 79
+	   2E 0D 0A 00
+ 00001C53 41 66 74 65 72	scenePrompt26_0 BYTE "After presenting him with the evidence you found, the principal realizes you were framed.",0dh,0ah,0
+	   20 70 72 65 73
+	   65 6E 74 69 6E
+	   67 20 68 69 6D
+	   20 77 69 74 68
+	   20 74 68 65 20
+	   65 76 69 64 65
+	   6E 63 65 20 79
+	   6F 75 20 66 6F
+	   75 6E 64 2C 20
+	   74 68 65 20 70
+	   72 69 6E 63 69
+	   70 61 6C 20 72
+	   65 61 6C 69 7A
+	   65 73 20 79 6F
+	   75 20 77 65 72
+	   65 20 66 72 61
+	   6D 65 64 2E 0D
+	   0A 00
+ 00001CAF 57 69 74 68 6F	scenePrompt26_1 BYTE "Without any evidence to support your claims and reports from staff that you were busted for skipping, the principal doesn't believe you.",0dh,0ah,0
+	   75 74 20 61 6E
+	   79 20 65 76 69
+	   64 65 6E 63 65
+	   20 74 6F 20 73
+	   75 70 70 6F 72
+	   74 20 79 6F 75
+	   72 20 63 6C 61
+	   69 6D 73 20 61
+	   6E 64 20 72 65
+	   70 6F 72 74 73
+	   20 66 72 6F 6D
+	   20 73 74 61 66
+	   66 20 74 68 61
+	   74 20 79 6F 75
+	   20 77 65 72 65
+	   20 62 75 73 74
+	   65 64 20 66 6F
+	   72 20 73 6B 69
+	   70 70 69 6E 67
+	   2C 20 74 68 65
+	   20 70 72 69 6E
+	   63 69 70 61 6C
+	   20 64 6F 65 73
+	   6E 27 74 20 62
+	   65 6C 69 65 76
+	   65 20 79 6F 75
+	   2E 0D 0A 00
+ 00001D3A 57 69 74 68 6F	scenePrompt26_2 BYTE "Without any evidence to support your claims, the principal doesn't believe you but lets you off with a warning.",0dh,0ah,0
+	   75 74 20 61 6E
+	   79 20 65 76 69
+	   64 65 6E 63 65
+	   20 74 6F 20 73
+	   75 70 70 6F 72
+	   74 20 79 6F 75
+	   72 20 63 6C 61
+	   69 6D 73 2C 20
+	   74 68 65 20 70
+	   72 69 6E 63 69
+	   70 61 6C 20 64
+	   6F 65 73 6E 27
+	   74 20 62 65 6C
+	   69 65 76 65 20
+	   79 6F 75 20 62
+	   75 74 20 6C 65
+	   74 73 20 79 6F
+	   75 20 6F 66 66
+	   20 77 69 74 68
+	   20 61 20 77 61
+	   72 6E 69 6E 67
+	   2E 0D 0A 00
+
+				; scene twenty seven
+ 00001DAC 54 68 65 20 70	sceneIntro27 BYTE "The principal releases you from detention and calls your parents to apologize for the misunderstanding.",0dh,0ah,0
+	   72 69 6E 63 69
+	   70 61 6C 20 72
+	   65 6C 65 61 73
+	   65 73 20 79 6F
+	   75 20 66 72 6F
+	   6D 20 64 65 74
+	   65 6E 74 69 6F
+	   6E 20 61 6E 64
+	   20 63 61 6C 6C
+	   73 20 79 6F 75
+	   72 20 70 61 72
+	   65 6E 74 73 20
+	   74 6F 20 61 70
+	   6F 6C 6F 67 69
+	   7A 65 20 66 6F
+	   72 20 74 68 65
+	   20 6D 69 73 75
+	   6E 64 65 72 73
+	   74 61 6E 64 69
+	   6E 67 2E 0D 0A
+	   00
+ 00001E16 54 6F 20 6D 61	scenePrompt27 BYTE "To make up for the mistake, the principal offers you a packet of cookies and a juice box... not much, but you'll take it!",0dh,0ah,0
+	   6B 65 20 75 70
+	   20 66 6F 72 20
+	   74 68 65 20 6D
+	   69 73 74 61 6B
+	   65 2C 20 74 68
+	   65 20 70 72 69
+	   6E 63 69 70 61
+	   6C 20 6F 66 66
+	   65 72 73 20 79
+	   6F 75 20 61 20
+	   70 61 63 6B 65
+	   74 20 6F 66 20
+	   63 6F 6F 6B 69
+	   65 73 20 61 6E
+	   64 20 61 20 6A
+	   75 69 63 65 20
+	   62 6F 78 2E 2E
+	   2E 20 6E 6F 74
+	   20 6D 75 63 68
+	   2C 20 62 75 74
+	   20 79 6F 75 27
+	   6C 6C 20 74 61
+	   6B 65 20 69 74
+	   21 0D 0A 00
+ 00001E92 41 66 74 65 72	endingThree BYTE "After all the chaos, the class prankster confesses to the vandalism, and he is assigned two detentions. Justice has been served! GAME OVER.",0dh,0ah,0
+	   20 61 6C 6C 20
+	   74 68 65 20 63
+	   68 61 6F 73 2C
+	   20 74 68 65 20
+	   63 6C 61 73 73
+	   20 70 72 61 6E
+	   6B 73 74 65 72
+	   20 63 6F 6E 66
+	   65 73 73 65 73
+	   20 74 6F 20 74
+	   68 65 20 76 61
+	   6E 64 61 6C 69
+	   73 6D 2C 20 61
+	   6E 64 20 68 65
+	   20 69 73 20 61
+	   73 73 69 67 6E
+	   65 64 20 74 77
+	   6F 20 64 65 74
+	   65 6E 74 69 6F
+	   6E 73 2E 20 4A
+	   75 73 74 69 63
+	   65 20 68 61 73
+	   20 62 65 65 6E
+	   20 73 65 72 76
+	   65 64 21 20 47
+	   41 4D 45 20 4F
+	   56 45 52 2E 0D
+	   0A 00
+
+				; scene twenty eight
+ 00001F20 54 68 65 20 70	sceneIntro28 BYTE "The principal sends you back to detention, where you spend the afternoon. He calls your parents to inform them you were caught skipping detention.",0dh,0ah,0
+	   72 69 6E 63 69
+	   70 61 6C 20 73
+	   65 6E 64 73 20
+	   79 6F 75 20 62
+	   61 63 6B 20 74
+	   6F 20 64 65 74
+	   65 6E 74 69 6F
+	   6E 2C 20 77 68
+	   65 72 65 20 79
+	   6F 75 20 73 70
+	   65 6E 64 20 74
+	   68 65 20 61 66
+	   74 65 72 6E 6F
+	   6F 6E 2E 20 48
+	   65 20 63 61 6C
+	   6C 73 20 79 6F
+	   75 72 20 70 61
+	   72 65 6E 74 73
+	   20 74 6F 20 69
+	   6E 66 6F 72 6D
+	   20 74 68 65 6D
+	   20 79 6F 75 20
+	   77 65 72 65 20
+	   63 61 75 67 68
+	   74 20 73 6B 69
+	   70 70 69 6E 67
+	   20 64 65 74 65
+	   6E 74 69 6F 6E
+	   2E 0D 0A 00
+ 00001FB5 59 6F 75 20 61	scenePrompt28 BYTE "You are so not looking forward to going home and seeing your parents after this...",0dh,0ah,0
+	   72 65 20 73 6F
+	   20 6E 6F 74 20
+	   6C 6F 6F 6B 69
+	   6E 67 20 66 6F
+	   72 77 61 72 64
+	   20 74 6F 20 67
+	   6F 69 6E 67 20
+	   68 6F 6D 65 20
+	   61 6E 64 20 73
+	   65 65 69 6E 67
+	   20 79 6F 75 72
+	   20 70 61 72 65
+	   6E 74 73 20 61
+	   66 74 65 72 20
+	   74 68 69 73 2E
+	   2E 2E 0D 0A 00
+ 0000200A 44 65 73 70 69	endingFour BYTE "Despite your efforts, you had no evidence to prove your innocence, and you were given another detention for getting caught skipping! GAME OVER.",0dh,0ah,0
+	   74 65 20 79 6F
+	   75 72 20 65 66
+	   66 6F 72 74 73
+	   2C 20 79 6F 75
+	   20 68 61 64 20
+	   6E 6F 20 65 76
+	   69 64 65 6E 63
+	   65 20 74 6F 20
+	   70 72 6F 76 65
+	   20 79 6F 75 72
+	   20 69 6E 6E 6F
+	   63 65 6E 63 65
+	   2C 20 61 6E 64
+	   20 79 6F 75 20
+	   77 65 72 65 20
+	   67 69 76 65 6E
+	   20 61 6E 6F 74
+	   68 65 72 20 64
+	   65 74 65 6E 74
+	   69 6F 6E 20 66
+	   6F 72 20 67 65
+	   74 74 69 6E 67
+	   20 63 61 75 67
+	   68 74 20 73 6B
+	   69 70 70 69 6E
+	   67 21 20 47 41
+	   4D 45 20 4F 56
+	   45 52 2E 0D 0A
+	   00
+
+				; scene twenty nine
+ 0000209C 54 68 65 20 70	sceneIntro29 BYTE "The principal is offended by your disrespectful language. He gets up from his chair and begins swiftly walking toward you. Don't let him catch you!",0dh,0ah,0
+	   72 69 6E 63 69
+	   70 61 6C 20 69
+	   73 20 6F 66 66
+	   65 6E 64 65 64
+	   20 62 79 20 79
+	   6F 75 72 20 64
+	   69 73 72 65 73
+	   70 65 63 74 66
+	   75 6C 20 6C 61
+	   6E 67 75 61 67
+	   65 2E 20 48 65
+	   20 67 65 74 73
+	   20 75 70 20 66
+	   72 6F 6D 20 68
+	   69 73 20 63 68
+	   61 69 72 20 61
+	   6E 64 20 62 65
+	   67 69 6E 73 20
+	   73 77 69 66 74
+	   6C 79 20 77 61
+	   6C 6B 69 6E 67
+	   20 74 6F 77 61
+	   72 64 20 79 6F
+	   75 2E 20 44 6F
+	   6E 27 74 20 6C
+	   65 74 20 68 69
+	   6D 20 63 61 74
+	   63 68 20 79 6F
+	   75 21 0D 0A 00
+ 00002132 59 6F 75 20 74	scenePrompt29 BYTE "You turn around and begin running through the hallways, searching for an exit. As you approach a fork in the hallway, you decide to turn... (1) RIGHT or (2) LEFT: ",0
+	   75 72 6E 20 61
+	   72 6F 75 6E 64
+	   20 61 6E 64 20
+	   62 65 67 69 6E
+	   20 72 75 6E 6E
+	   69 6E 67 20 74
+	   68 72 6F 75 67
+	   68 20 74 68 65
+	   20 68 61 6C 6C
+	   77 61 79 73 2C
+	   20 73 65 61 72
+	   63 68 69 6E 67
+	   20 66 6F 72 20
+	   61 6E 20 65 78
+	   69 74 2E 20 41
+	   73 20 79 6F 75
+	   20 61 70 70 72
+	   6F 61 63 68 20
+	   61 20 66 6F 72
+	   6B 20 69 6E 20
+	   74 68 65 20 68
+	   61 6C 6C 77 61
+	   79 2C 20 79 6F
+	   75 20 64 65 63
+	   69 64 65 20 74
+	   6F 20 74 75 72
+	   6E 2E 2E 2E 20
+	   28 31 29 20 52
+	   49 47 48 54 20
+	   6F 72 20 28 32
+	   29 20 4C 45 46
+	   54 3A 20 00
+
+				; scene thirty
+ 000021D6 59 6F 75 20 74	sceneIntro30 BYTE "You turn and... you encounter a dead end! You turn around and find the principal quickly approaching and angrily staring you down.",0dh,0ah,0
+	   75 72 6E 20 61
+	   6E 64 2E 2E 2E
+	   20 79 6F 75 20
+	   65 6E 63 6F 75
+	   6E 74 65 72 20
+	   61 20 64 65 61
+	   64 20 65 6E 64
+	   21 20 59 6F 75
+	   20 74 75 72 6E
+	   20 61 72 6F 75
+	   6E 64 20 61 6E
+	   64 20 66 69 6E
+	   64 20 74 68 65
+	   20 70 72 69 6E
+	   63 69 70 61 6C
+	   20 71 75 69 63
+	   6B 6C 79 20 61
+	   70 70 72 6F 61
+	   63 68 69 6E 67
+	   20 61 6E 64 20
+	   61 6E 67 72 69
+	   6C 79 20 73 74
+	   61 72 69 6E 67
+	   20 79 6F 75 20
+	   64 6F 77 6E 2E
+	   0D 0A 00
+ 0000225B 53 6F 72 72 79	scenePrompt30 BYTE "Sorry but... this isn't looking good for you!",0dh,0ah,0
+	   20 62 75 74 2E
+	   2E 2E 20 74 68
+	   69 73 20 69 73
+	   6E 27 74 20 6C
+	   6F 6F 6B 69 6E
+	   67 20 67 6F 6F
+	   64 20 66 6F 72
+	   20 79 6F 75 21
+	   0D 0A 00
+ 0000228B 49 6E 20 74 68	endingFive BYTE "In the end, you are sent back to detention and are assigned two additional detentions for your disrespectful language and for making the principal chase after you. GAME OVER.",0dh,0ah,0
+	   65 20 65 6E 64
+	   2C 20 79 6F 75
+	   20 61 72 65 20
+	   73 65 6E 74 20
+	   62 61 63 6B 20
+	   74 6F 20 64 65
+	   74 65 6E 74 69
+	   6F 6E 20 61 6E
+	   64 20 61 72 65
+	   20 61 73 73 69
+	   67 6E 65 64 20
+	   74 77 6F 20 61
+	   64 64 69 74 69
+	   6F 6E 61 6C 20
+	   64 65 74 65 6E
+	   74 69 6F 6E 73
+	   20 66 6F 72 20
+	   79 6F 75 72 20
+	   64 69 73 72 65
+	   73 70 65 63 74
+	   66 75 6C 20 6C
+	   61 6E 67 75 61
+	   67 65 20 61 6E
+	   64 20 66 6F 72
+	   20 6D 61 6B 69
+	   6E 67 20 74 68
+	   65 20 70 72 69
+	   6E 63 69 70 61
+	   6C 20 63 68 61
+	   73 65 20 61 66
+	   74 65 72 20 79
+	   6F 75 2E 20 47
+	   41 4D 45 20 4F
+	   56 45 52 2E 0D
+	   0A 00
+
+				; scene thirty one
+ 0000233C 59 6F 75 20 74	sceneIntro31 BYTE "You turn and keep running a few more feet until you encounter another fork in the hallway.",0dh,0ah,0
+	   75 72 6E 20 61
+	   6E 64 20 6B 65
+	   65 70 20 72 75
+	   6E 6E 69 6E 67
+	   20 61 20 66 65
+	   77 20 6D 6F 72
+	   65 20 66 65 65
+	   74 20 75 6E 74
+	   69 6C 20 79 6F
+	   75 20 65 6E 63
+	   6F 75 6E 74 65
+	   72 20 61 6E 6F
+	   74 68 65 72 20
+	   66 6F 72 6B 20
+	   69 6E 20 74 68
+	   65 20 68 61 6C
+	   6C 77 61 79 2E
+	   0D 0A 00
+ 00002399 59 6F 75 20 64	scenePrompt31 BYTE "You decide to turn... (1) RIGHT or (2) LEFT: ",0
+	   65 63 69 64 65
+	   20 74 6F 20 74
+	   75 72 6E 2E 2E
+	   2E 20 28 31 29
+	   20 52 49 47 48
+	   54 20 6F 72 20
+	   28 32 29 20 4C
+	   45 46 54 3A 20
+	   00
+
+				; scene thirty two
+ 000023C7 59 6F 75 20 74	sceneIntro32 BYTE "You turn and encounter one final fork in the hallway, but which direction leads to the exit?!",0dh,0ah,0
+	   75 72 6E 20 61
+	   6E 64 20 65 6E
+	   63 6F 75 6E 74
+	   65 72 20 6F 6E
+	   65 20 66 69 6E
+	   61 6C 20 66 6F
+	   72 6B 20 69 6E
+	   20 74 68 65 20
+	   68 61 6C 6C 77
+	   61 79 2C 20 62
+	   75 74 20 77 68
+	   69 63 68 20 64
+	   69 72 65 63 74
+	   69 6F 6E 20 6C
+	   65 61 64 73 20
+	   74 6F 20 74 68
+	   65 20 65 78 69
+	   74 3F 21 0D 0A
+	   00
+ 00002427 57 69 74 68 20	scenePrompt32 BYTE "With the principal on your tail, you decide to go... (1) RIGHT or (2) LEFT: ",0
+	   74 68 65 20 70
+	   72 69 6E 63 69
+	   70 61 6C 20 6F
+	   6E 20 79 6F 75
+	   72 20 74 61 69
+	   6C 2C 20 79 6F
+	   75 20 64 65 63
+	   69 64 65 20 74
+	   6F 20 67 6F 2E
+	   2E 2E 20 28 31
+	   29 20 52 49 47
+	   48 54 20 6F 72
+	   20 28 32 29 20
+	   4C 45 46 54 3A
+	   20 00
+
+				; scene thirty three
+ 00002474 59 6F 75 20 74	sceneIntro33 BYTE "You turn and... you find the exit! You run through the doors and immediately feel the heat of the afternoon sun hit. It feels so nice after being stuck inside all day!",0dh,0ah,0
+	   75 72 6E 20 61
+	   6E 64 2E 2E 2E
+	   20 79 6F 75 20
+	   66 69 6E 64 20
+	   74 68 65 20 65
+	   78 69 74 21 20
+	   59 6F 75 20 72
+	   75 6E 20 74 68
+	   72 6F 75 67 68
+	   20 74 68 65 20
+	   64 6F 6F 72 73
+	   20 61 6E 64 20
+	   69 6D 6D 65 64
+	   69 61 74 65 6C
+	   79 20 66 65 65
+	   6C 20 74 68 65
+	   20 68 65 61 74
+	   20 6F 66 20 74
+	   68 65 20 61 66
+	   74 65 72 6E 6F
+	   6F 6E 20 73 75
+	   6E 20 68 69 74
+	   2E 20 49 74 20
+	   66 65 65 6C 73
+	   20 73 6F 20 6E
+	   69 63 65 20 61
+	   66 74 65 72 20
+	   62 65 69 6E 67
+	   20 73 74 75 63
+	   6B 20 69 6E 73
+	   69 64 65 20 61
+	   6C 6C 20 64 61
+	   79 21 0D 0A 00
+ 0000251E 59 6F 75 20 6C	scenePrompt33 BYTE "You look back to see the principal by the door, out of breath. You did it, you're free!",0dh,0ah,0
+	   6F 6F 6B 20 62
+	   61 63 6B 20 74
+	   6F 20 73 65 65
+	   20 74 68 65 20
+	   70 72 69 6E 63
+	   69 70 61 6C 20
+	   62 79 20 74 68
+	   65 20 64 6F 6F
+	   72 2C 20 6F 75
+	   74 20 6F 66 20
+	   62 72 65 61 74
+	   68 2E 20 59 6F
+	   75 20 64 69 64
+	   20 69 74 2C 20
+	   79 6F 75 27 72
+	   65 20 66 72 65
+	   65 21 0D 0A 00
+ 00002578 59 6F 75 20 72	endingSix BYTE "You run all the way back home, where your mom has just finished preparing dinner. She doesn't suspect a thing! Let's hope the principal is too out of breath to call her and explain everything! GAME OVER.",0dh,0ah,0
+	   75 6E 20 61 6C
+	   6C 20 74 68 65
+	   20 77 61 79 20
+	   62 61 63 6B 20
+	   68 6F 6D 65 2C
+	   20 77 68 65 72
+	   65 20 79 6F 75
+	   72 20 6D 6F 6D
+	   20 68 61 73 20
+	   6A 75 73 74 20
+	   66 69 6E 69 73
+	   68 65 64 20 70
+	   72 65 70 61 72
+	   69 6E 67 20 64
+	   69 6E 6E 65 72
+	   2E 20 53 68 65
+	   20 64 6F 65 73
+	   6E 27 74 20 73
+	   75 73 70 65 63
+	   74 20 61 20 74
+	   68 69 6E 67 21
+	   20 4C 65 74 27
+	   73 20 68 6F 70
+	   65 20 74 68 65
+	   20 70 72 69 6E
+	   63 69 70 61 6C
+	   20 69 73 20 74
+	   6F 6F 20 6F 75
+	   74 20 6F 66 20
+	   62 72 65 61 74
+	   68 20 74 6F 20
+	   63 61 6C 6C 20
+	   68 65 72 20 61
+	   6E 64 20 65 78
+	   70 6C 61 69 6E
+	   20 65 76 65 72
+	   79 74 68 69 6E
+	   67 21 20 47 41
+	   4D 45 20 4F 56
+	   45 52 2E 0D 0A
+	   00
+
+ 00000000			.code
+
+				;-----------------------------sceneOne----------------------------------
+				; this procedure starts the game with the opening scene, where the user is stuck in detention and tries to sneak out
+
+ 00000000			sceneOne proc
+
+ 00000000  E8 00000000 E		call Crlf
+
+					; if user was sent back to this scene from another scene, do not repeat the opening dialogue
+ 00000005  A1 00000000 R		mov eax, sentBack
+ 0000000A  83 F8 00			cmp eax, 0
+ 0000000D  74 02				je BeginDialogue
+ 0000000F  7F 0C				jg SkipDialogue
+
+ 00000011			BeginDialogue:
+					; display beginning dialogue explaining situation the user is currently in
+ 00000011  BA 00000264 R		mov	 edx, OFFSET sceneIntro1_0
+ 00000016  E8 00000000 E		call WriteString
+ 0000001B  EB 0C			jmp nextLine1
+
+ 0000001D			skipDialogue:
+					; display message introducing prompt
+ 0000001D  BA 00000306 R		mov	 edx, OFFSET sceneIntro1_1
+ 00000022  E8 00000000 E		call WriteString
+ 00000027  EB 00			jmp nextLine1
+
+ 00000029			nextLine1:
+					; display prompt with user's choices
+ 00000029  BA 0000033A R		mov	 edx, OFFSET scenePrompt1
+ 0000002E  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 00000033  E8 00000000 E		call ReadInt
+ 00000038  A3 00000004 R		mov choice, eax
+ 0000003D  83 3D 00000004 R		cmp choice, 2
+	   02
+ 00000044  7C 04				jl Desk
+ 00000046  74 09				je Window
+ 00000048  7F 0E				jg Distract
+
+ 0000004A			Desk:
+ 0000004A  E8 00000011			call sceneTwo
+ 0000004F  EB 0E			jmp endSceneOne
+
+ 00000051			Window:
+ 00000051  E8 0000003D			call sceneThree
+ 00000056  EB 07			jmp endSceneOne
+
+ 00000058			Distract:
+ 00000058  E8 0000005F			call sceneFour
+ 0000005D  EB 00			jmp endSceneOne
+
+ 0000005F			endSceneOne:
+
+ 0000005F  C3			ret
+ 00000060			sceneOne endp
+				;--------------------------end of sceneOne------------------------------
+
+				;-----------------------------sceneTwo----------------------------------
+				; this procedure allows the user to discover a clue inside of their desk
+
+ 00000060			sceneTwo proc
+
+ 00000060  E8 00000000 E		call Crlf
+
+					; display message announcing contents of desk
+ 00000065  BA 0000039D R		mov	 edx, OFFSET sceneIntro2
+ 0000006A  E8 00000000 E		call WriteString
+
+					; display message announcing discovery of clue
+ 0000006F  C7 05 0000000C R		mov clueFound, 1
+	   00000001
+ 00000079  BA 0000040D R		mov	 edx, OFFSET scenePrompt2
+ 0000007E  E8 00000000 E		call WriteString
+
+					; return to sceneOne
+ 00000083  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 0000008D  E8 FFFFFF6E			call sceneOne
+
+ 00000092  C3			ret
+ 00000093			sceneTwo endp
+				;--------------------------end of sceneTwo------------------------------
+
+				;-----------------------------sceneThree----------------------------------
+				; this procedure allows the user to attempt to open a locked window in the detention classroom
+
+ 00000093			sceneThree proc
+
+ 00000093  E8 00000000 E		call Crlf
+
+					; display message announcing user's attempt to open window
+ 00000098  BA 00000421 R		mov	 edx, OFFSET sceneIntro3
+ 0000009D  E8 00000000 E		call WriteString
+
+					; display message announcing that the window is locked
+ 000000A2  BA 0000047A R		mov	 edx, OFFSET scenePrompt3
+ 000000A7  E8 00000000 E		call WriteString
+
+					; return to sceneOne
+ 000000AC  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 000000B6  E8 FFFFFF45			call sceneOne
+
+ 000000BB  C3			ret
+ 000000BC			sceneThree endp
+				;--------------------------end of sceneThree------------------------------
+
+				;-----------------------------sceneFour----------------------------------
+				; this allows user to enter the hallway and presents them with options on where to go next in the school
+
+ 000000BC			sceneFour proc
+
+ 000000BC  E8 00000000 E		call Crlf
+
+					; display message announcing that the user has snuck into the hallway
+ 000000C1  BA 000004BF R		mov	edx, OFFSET sceneIntro4_0
+ 000000C6  E8 00000000 E		call WriteString
+
+					; if user has discovered the secret staff-only area of the school, reveal the concealed door
+ 000000CB  A1 00000010 R		mov eax, secretKnown
+ 000000D0  83 F8 00			cmp eax, 0
+ 000000D3  74 02				je NoSecret
+ 000000D5  7F 66				jg YesSecret
+
+ 000000D7			NoSecret:
+					; display message announcing options for places for user to go
+ 000000D7  BA 00000548 R		mov	 edx, OFFSET scenePrompt4_0
+ 000000DC  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 000000E1  E8 00000000 E		call ReadInt
+ 000000E6  A3 00000004 R		mov choice, eax
+ 000000EB  83 3D 00000004 R		cmp choice, 1
+	   01
+ 000000F2  74 1D				je JanitorNo
+ 000000F4  83 3D 00000004 R		cmp choice, 2
+	   02
+ 000000FB  74 1E				je CafeteriaNo
+ 000000FD  83 3D 00000004 R		cmp choice, 3
+	   03
+ 00000104  74 1F				je NurseNo
+ 00000106  83 3D 00000004 R		cmp choice, 4
+	   04
+ 0000010D  74 20				je PrincipalNo
+ 0000010F  EB 25				jmp LibraryNo
+
+ 00000111			JanitorNo:
+ 00000111  E8 0000009F			call sceneFive
+ 00000116  E9 00000099			jmp endSceneFour
+
+ 0000011B			CafeteriaNo:
+ 0000011B  E8 000000E7			call sceneSix
+ 00000120  E9 0000008F			jmp endSceneFour
+
+ 00000125			NurseNo:
+ 00000125  E8 00000106			call sceneSeven
+ 0000012A  E9 00000085			jmp endSceneFour
+
+ 0000012F			PrincipalNo:
+ 0000012F  E8 0000015E			call sceneEight
+ 00000134  EB 7E			jmp endSceneFour
+
+ 00000136			LibraryNo:
+ 00000136  E8 0000027E			call sceneThirteen
+ 0000013B  EB 77			jmp endSceneFour
+
+ 0000013D			YesSecret:
+					; display message announcing options for places for user to go, including newly discovered concealed door
+ 0000013D  BA 000004E5 R		mov	edx, OFFSET sceneIntro4_1
+ 00000142  E8 00000000 E		call WriteString
+ 00000147  BA 000005CA R		mov	edx, OFFSET scenePrompt4_1
+ 0000014C  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 00000151  E8 00000000 E		call ReadInt
+ 00000156  A3 00000004 R		mov choice, eax
+ 0000015B  83 3D 00000004 R		cmp choice, 1
+	   01
+ 00000162  74 26				je JanitorYes
+ 00000164  83 3D 00000004 R		cmp choice, 2
+	   02
+ 0000016B  74 24				je CafeteriaYes
+ 0000016D  83 3D 00000004 R		cmp choice, 3
+	   03
+ 00000174  74 22				je NurseYes
+ 00000176  83 3D 00000004 R		cmp choice, 4
+	   04
+ 0000017D  74 20				je PrincipalYes
+ 0000017F  83 3D 00000004 R		cmp choice, 5
+	   05
+ 00000186  74 1E				je LibraryYes
+ 00000188  EB 23				jmp Concealed
+
+ 0000018A			JanitorYes:
+ 0000018A  E8 00000026			call sceneFive
+ 0000018F  EB 23			jmp endSceneFour
+
+ 00000191			CafeteriaYes:
+ 00000191  E8 00000071			call sceneSix
+ 00000196  EB 1C			jmp endSceneFour
+
+ 00000198			NurseYes:
+ 00000198  E8 00000093			call sceneSeven
+ 0000019D  EB 15			jmp endSceneFour
+
+ 0000019F			PrincipalYes:
+ 0000019F  E8 000000EE			call sceneEight
+ 000001A4  EB 0E			jmp endSceneFour
+
+ 000001A6			LibraryYes:
+ 000001A6  E8 0000020E			call sceneThirteen
+ 000001AB  EB 07			jmp endSceneFour
+
+ 000001AD			Concealed:
+ 000001AD  E8 00000321			call sceneSeventeen
+ 000001B2  EB 00			jmp endSceneFour
+
+ 000001B4			endSceneFour:
+
+ 000001B4  C3			ret
+ 000001B5			sceneFour endp
+				;--------------------------end of sceneFour------------------------------
+
+				;-----------------------------sceneFive----------------------------------
+				; this procedure allows the user to attempt to enter the janitor's closet
+
+ 000001B5			sceneFive proc
+
+ 000001B5  E8 00000000 E		call Crlf
+
+					; display message announcing user's attempt to open door to the janitor's closet
+ 000001BA  BA 00000660 R		mov	 edx, OFFSET sceneIntro5
+ 000001BF  E8 00000000 E		call WriteString
+
+					; outcome of scene will depend on whether or not the user has obtained a bobby pin from the cafeteria floor
+ 000001C4  A1 00000014 R		mov eax, hasBobbyPin
+ 000001C9  83 F8 00			cmp eax, 0
+ 000001CC  74 02				je JanitorBusted
+ 000001CE  7F 25				jg JanitorEnter
+
+ 000001D0			JanitorBusted:
+					; display message announcing that the user was busted for trying to break in
+ 000001D0  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 000001DA  BA 000006B2 R		mov	 edx, OFFSET scenePrompt5_0
+ 000001DF  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 000001E4  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 000001EE  E8 FFFFFE0D			call sceneOne
+ 000001F3  EB 11			jmp endSceneFive
+
+ 000001F5			JanitorEnter:
+					; display message announcing that user picked the lock and entered the closet
+ 000001F5  BA 0000071E R		mov	 edx, OFFSET scenePrompt5_1
+ 000001FA  E8 00000000 E		call WriteString
+
+					; send user to sceneNine
+ 000001FF  E8 000000E0			call sceneNine
+ 00000204  EB 00			jmp endSceneFive
+
+ 00000206			endSceneFive:
+
+ 00000206  C3			ret
+ 00000207			sceneFive endp
+				;--------------------------end of sceneFive------------------------------
+
+				;-----------------------------sceneSix----------------------------------
+				; this procedure allows the user to attempt to explore the cafeteria, only to find a bobby pin on the floor
+
+ 00000207			sceneSix proc
+
+ 00000207  E8 00000000 E		call Crlf
+
+					; display message announcing user's attempt to explore cafeteria
+ 0000020C  BA 000007A3 R		mov	 edx, OFFSET sceneIntro6
+ 00000211  E8 00000000 E		call WriteString
+
+					; display message announcing that the user has acquired a bobby pin
+ 00000216  C7 05 00000014 R		mov hasBobbyPin, 1
+	   00000001
+ 00000220  BA 000007DE R		mov	 edx, OFFSET scenePrompt6
+ 00000225  E8 00000000 E		call WriteString
+
+					; send user back to hallway (sceneFour)
+ 0000022A  E8 FFFFFE8D			call sceneFour
+
+ 0000022F  C3			ret
+ 00000230			sceneSix endp
+				;--------------------------end of sceneSix------------------------------
+
+				;-----------------------------sceneSeven----------------------------------
+				; this procedure allows the user to attempt to interact with the nurse
+
+ 00000230			sceneSeven proc
+
+ 00000230  E8 00000000 E		call Crlf
+
+					; display message announcing user's arrival at the nurse's office
+ 00000235  BA 00000826 R		mov	 edx, OFFSET sceneIntro7
+ 0000023A  E8 00000000 E		call WriteString
+
+					; outcome of scene will depend on whether or not the user has a clue or evidence
+ 0000023F  A1 0000000C R		mov eax, clueFound
+ 00000244  03 05 00000020 R		add eax, evidenceFound
+ 0000024A  83 F8 00			cmp eax, 0
+ 0000024D  74 02				je NurseBusted
+ 0000024F  7F 25				jg NursePass
+
+ 00000251			NurseBusted:
+					; display message announcing that the user was busted for skipping detention
+ 00000251  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 0000025B  BA 000008AA R		mov	edx, OFFSET scenePrompt7_0
+ 00000260  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 00000265  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 0000026F  E8 FFFFFD8C			call sceneOne
+ 00000274  EB 1B			jmp endSceneSeven
+
+ 00000276			NursePass:
+					; display message announcing that user convinced the nurse to give them a hall pass
+ 00000276  C7 05 00000018 R		mov hallPass, 1
+	   00000001
+ 00000280  BA 00000930 R		mov	 edx, OFFSET scenePrompt7_1
+ 00000285  E8 00000000 E		call WriteString
+
+					; send user to back to hallway (sceneFour)
+ 0000028A  E8 FFFFFE2D			call sceneFour
+ 0000028F  EB 00			jmp endSceneSeven
+
+ 00000291			endSceneSeven:
+
+ 00000291  C3			ret
+ 00000292			sceneSeven endp
+				;--------------------------end of sceneSeven------------------------------
+
+				;-----------------------------sceneEight----------------------------------
+				; this procedure allows the user to attempt to find the principal in his office
+
+ 00000292			sceneEight proc
+
+ 00000292  E8 00000000 E		call Crlf
+
+					; display message announcing user's attempt to find principal in his office
+ 00000297  BA 000009B5 R		mov	 edx, OFFSET sceneIntro8
+ 0000029C  E8 00000000 E		call WriteString
+
+					; outcome of scene will depend on whether or not the user has obtained a hall pass from the nurse's office
+ 000002A1  A1 00000018 R		mov eax, hallPass
+ 000002A6  83 F8 00			cmp eax, 0
+ 000002A9  74 02				je ReceptionistBusted
+ 000002AB  7F 25				jg ReceptionistAllowed
+
+ 000002AD			ReceptionistBusted:
+					; display message announcing that the user was busted for skipping detention
+ 000002AD  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 000002B7  BA 00000A32 R		mov	 edx, OFFSET scenePrompt8_0
+ 000002BC  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 000002C1  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 000002CB  E8 FFFFFD30			call sceneOne
+ 000002D0  EB 11			jmp endSceneEight
+
+ 000002D2			ReceptionistAllowed:
+					; display message announcing that receptionist allowed the user to continue finding the principal
+ 000002D2  BA 00000AA9 R		mov	 edx, OFFSET scenePrompt8_1
+ 000002D7  E8 00000000 E		call WriteString
+
+					; send user to hallway (sceneFour)
+ 000002DC  E8 FFFFFDDB			call sceneFour
+ 000002E1  EB 00			jmp endSceneEight
+
+ 000002E3			endSceneEight:
+
+ 000002E3  C3			ret
+ 000002E4			sceneEight endp
+				;--------------------------end of sceneEight------------------------------
+
+				;-----------------------------sceneNine----------------------------------
+				; this procedure allows the user to look for evidence in the janitor's closet
+
+ 000002E4			sceneNine proc
+
+ 000002E4  E8 00000000 E		call Crlf
+
+					; display message announcing that the janitor is nearby
+ 000002E9  BA 00000B3A R		mov	 edx, OFFSET sceneIntro9
+ 000002EE  E8 00000000 E		call WriteString
+
+					; display prompt with places for the user to search for evidence
+ 000002F3  BA 00000BA8 R		mov	 edx, OFFSET scenePrompt9
+ 000002F8  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 000002FD  E8 00000000 E		call ReadInt
+ 00000302  A3 00000004 R		mov choice, eax
+ 00000307  83 3D 00000004 R		cmp choice, 2
+	   02
+ 0000030E  7C 04				jl Shelf
+ 00000310  74 09				je Toolbox
+ 00000312  7F 0E				jg Cabinet
+
+ 00000314			Shelf:
+ 00000314  E8 00000011			call sceneTen
+ 00000319  EB 0E			jmp endSceneNine
+
+ 0000031B			Toolbox:
+ 0000031B  E8 00000033			call sceneEleven
+ 00000320  EB 07			jmp endSceneNine
+
+ 00000322			Cabinet:
+ 00000322  E8 0000005F			call sceneTwelve
+ 00000327  EB 00			jmp endSceneNine
+
+ 00000329			endSceneNine:
+
+ 00000329  C3			ret
+ 0000032A			sceneNine endp
+				;--------------------------end of sceneNine------------------------------
+
+				;-----------------------------sceneTen----------------------------------
+				; this procedure allows the user to find the evidence they need and be let go by the janitor
+
+ 0000032A			sceneTen proc
+
+ 0000032A  E8 00000000 E		call Crlf
+
+					; display message announcing user's discovery of evidence
+ 0000032F  C7 05 00000020 R		mov evidenceFound, 1
+	   00000001
+ 00000339  BA 00000BF8 R		mov	 edx, OFFSET sceneIntro10
+ 0000033E  E8 00000000 E		call WriteString
+
+					; display message announcing that the janitor has let them go
+ 00000343  BA 00000CBD R		mov	 edx, OFFSET scenePrompt10
+ 00000348  E8 00000000 E		call WriteString
+
+					; send user back to hallway (sceneFour)
+ 0000034D  E8 FFFFFD6A			call sceneFour
+
+ 00000352  C3			ret
+ 00000353			sceneTen endp
+				;--------------------------end of sceneTen------------------------------
+
+				;-----------------------------sceneEleven----------------------------------
+				; this procedure allows the user to inspect the toolbox
+
+ 00000353			sceneEleven proc
+
+ 00000353  E8 00000000 E		call Crlf
+
+					; display message announcing failure to find evidence
+ 00000358  BA 00000D6C R		mov	 edx, OFFSET sceneIntro11
+ 0000035D  E8 00000000 E		call WriteString
+
+					; display message announcing that the janitor has busted them
+ 00000362  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 0000036C  BA 00000D99 R		mov	 edx, OFFSET scenePrompt11
+ 00000371  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 00000376  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 00000380  E8 FFFFFC7B			call sceneOne
+
+ 00000385  C3			ret
+ 00000386			sceneEleven endp
+				;--------------------------end of sceneEleven------------------------------
+
+				;-----------------------------sceneTwelve----------------------------------
+				; this procedure allows the user to inspect the cabinet
+
+ 00000386			sceneTwelve proc
+
+ 00000386  E8 00000000 E		call Crlf
+
+					; display message announcing failure to find evidence
+ 0000038B  BA 00000E02 R		mov	 edx, OFFSET sceneIntro12
+ 00000390  E8 00000000 E		call WriteString
+
+					; display message announcing that the janitor has busted them
+ 00000395  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 0000039F  BA 00000E3B R		mov	 edx, OFFSET scenePrompt12
+ 000003A4  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 000003A9  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 000003B3  E8 FFFFFC48			call sceneOne
+
+ 000003B8  C3			ret
+ 000003B9			sceneTwelve endp
+				;--------------------------end of sceneTwelve------------------------------
+
+				;-----------------------------sceneThirteen----------------------------------
+				; this procedure allows the user to attempt to explore the library and interact with the librarian
+
+ 000003B9			sceneThirteen proc
+
+ 000003B9  E8 00000000 E		call Crlf
+
+					; display message announcing user's arrival at the library
+ 000003BE  BA 00000EA4 R		mov	 edx, OFFSET sceneIntro13
+ 000003C3  E8 00000000 E		call WriteString
+
+					; outcome of scene will depend on whether or not the user has obtained a hall pass from the nurse's office
+ 000003C8  A1 00000018 R		mov eax, hallPass
+ 000003CD  83 F8 00			cmp eax, 0
+ 000003D0  74 02				je LibrarianBusted
+ 000003D2  7F 25				jg LibrarianConvo
+
+ 000003D4			LibrarianBusted:
+					; display message announcing that the user was busted for skipping detention
+ 000003D4  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 000003DE  BA 00000F40 R		mov	 edx, OFFSET scenePrompt13_0
+ 000003E3  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 000003E8  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 000003F2  E8 FFFFFC09			call sceneOne
+ 000003F7  EB 37			jmp endSceneThirteen
+
+ 000003F9			LibrarianConvo:
+					; display message displaying dialogue choices for conversation with librarian
+ 000003F9  C7 05 00000010 R		mov secretKnown, 1
+	   00000001
+ 00000403  BA 00000FA8 R		mov	 edx, OFFSET scenePrompt13_1
+ 00000408  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 0000040D  E8 00000000 E		call ReadInt
+ 00000412  A3 00000004 R		mov choice, eax
+ 00000417  83 3D 00000004 R		cmp choice, 1
+	   01
+ 0000041E  74 02				je Ask
+ 00000420  7F 07				jg Hallway13
+
+ 00000422			Ask:
+ 00000422  E8 0000000A			call sceneFourteen
+ 00000427  EB 07			jmp endSceneThirteen
+
+ 00000429			Hallway13:
+ 00000429  E8 FFFFFC8E			call sceneFour
+ 0000042E  EB 00			jmp endSceneThirteen
+
+ 00000430			endSceneThirteen:
+
+ 00000430  C3			ret
+ 00000431			sceneThirteen endp
+				;--------------------------end of sceneThirteen------------------------------
+
+				;-----------------------------sceneFourteen----------------------------------
+				; this procedure allows the user to continue a conversation with the librarian
+
+ 00000431			sceneFourteen proc
+
+ 00000431  E8 00000000 E		call Crlf
+
+					; display message displaying the librarian's response to the user asking for directions to staff-only lounge
+ 00000436  BA 00001081 R		mov	 edx, OFFSET sceneIntro14
+ 0000043B  E8 00000000 E		call WriteString
+
+					; display prompt with different responses to the librarian
+ 00000440  BA 000010FB R		mov	 edx, OFFSET scenePrompt14
+ 00000445  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 0000044A  E8 00000000 E		call ReadInt
+ 0000044F  A3 00000004 R		mov choice, eax
+ 00000454  83 3D 00000004 R		cmp choice, 2
+	   02
+ 0000045B  7C 04				jl Plead
+ 0000045D  74 09				je Glare
+ 0000045F  7F 0E				jg Hallway14
+
+ 00000461			Plead:
+ 00000461  E8 00000011			call sceneFifteen
+ 00000466  EB 0E			jmp endSceneFourteen
+
+ 00000468			Glare:
+ 00000468  E8 0000003D			call sceneSixteen
+ 0000046D  EB 07			jmp endSceneFourteen
+
+ 0000046F			Hallway14:
+ 0000046F  E8 FFFFFC48			call sceneFour
+ 00000474  EB 00			jmp endSceneFourteen
+
+ 00000476			endSceneFourteen:
+
+ 00000476  C3			ret
+ 00000477			sceneFourteen endp
+				;--------------------------end of sceneFourteen------------------------------
+
+				;-----------------------------sceneFifteen----------------------------------
+				; this procedure informs the user that the librarian has busted them for violating the noise level policy
+
+ 00000477			sceneFifteen proc
+
+ 00000477  E8 00000000 E		call Crlf
+
+					; display message announcing librarian's annoyance at pleading
+ 0000047C  BA 0000114D R		mov	 edx, OFFSET sceneIntro15
+ 00000481  E8 00000000 E		call WriteString
+
+					; display message announcing that the librarian has busted them
+ 00000486  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 00000490  BA 000011C8 R		mov	 edx, OFFSET scenePrompt15
+ 00000495  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 0000049A  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 000004A4  E8 FFFFFB57			call sceneOne
+
+ 000004A9  C3			ret
+ 000004AA			sceneFifteen endp
+				;--------------------------end of sceneFifteen------------------------------
+
+				;-----------------------------sceneSixteen----------------------------------
+				; this procedure informs the user that their glaring made the librarian uncomfortable enough to reveal the secret
+
+ 000004AA			sceneSixteen proc
+
+ 000004AA  E8 00000000 E		call Crlf
+
+					; display message announcing librarian's discomfort at glaring
+ 000004AF  BA 0000122B R		mov	 edx, OFFSET sceneIntro16
+ 000004B4  E8 00000000 E		call WriteString
+
+					; display message containing room number and keypad combination for staff-only lounge
+ 000004B9  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 000004C3  BA 000012A8 R		mov	 edx, OFFSET scenePrompt16
+ 000004C8  E8 00000000 E		call WriteString
+
+					; send user back to hallway (sceneFour)
+ 000004CD  E8 FFFFFBEA			call sceneFour
+
+ 000004D2  C3			ret
+ 000004D3			sceneSixteen endp
+				;--------------------------end of sceneSixteen------------------------------
+
+				;-----------------------------sceneSeventeen----------------------------------
+				; this procedure allows the user to attempt to enter the concealed door in the hallway
+
+ 000004D3			sceneSeventeen proc
+
+ 000004D3  E8 00000000 E		call Crlf
+
+					; display message announcing user's attempt to open concealed door
+ 000004D8  BA 0000131C R		mov	 edx, OFFSET sceneIntro17
+ 000004DD  E8 00000000 E		call WriteString
+
+					; outcome of scene will depend on whether or not the user has obtained a bobby pin from the cafeteria floor
+ 000004E2  A1 00000014 R		mov eax, hasBobbyPin
+ 000004E7  83 F8 00			cmp eax, 0
+ 000004EA  74 02				je ConcealedBusted
+ 000004EC  7F 25				jg ConcealedEnter
+
+ 000004EE			ConcealedBusted:
+					; display message announcing that the user was busted for trying to break in
+ 000004EE  C7 05 0000001C R		mov busted, 1
+	   00000001
+ 000004F8  BA 0000136C R		mov	 edx, OFFSET scenePrompt17_0
+ 000004FD  E8 00000000 E		call WriteString
+
+					; send user back to detention (sceneOne)
+ 00000502  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 0000050C  E8 FFFFFAEF			call sceneOne
+ 00000511  EB 11			jmp endSceneSeventeen
+
+ 00000513			ConcealedEnter:
+					; display message announcing that user picked the lock and entered the closet
+ 00000513  BA 000013E1 R		mov	 edx, OFFSET scenePrompt17_1
+ 00000518  E8 00000000 E		call WriteString
+
+					; send user to sceneEighteen
+ 0000051D  E8 00000003			call sceneEighteen
+ 00000522  EB 00			jmp endSceneSeventeen
+
+ 00000524			endSceneSeventeen:
+
+ 00000524  C3			ret
+ 00000525			sceneSeventeen endp
+				;--------------------------end of sceneSeventeen------------------------------
+
+				;-----------------------------sceneEighteen----------------------------------
+				; this procedure allows the user to choose a door to enter in the shady corridor
+
+ 00000525			sceneEighteen proc
+
+ 00000525  E8 00000000 E		call Crlf
+
+					; display message displaying the layout of the shady corridor
+ 0000052A  BA 0000146E R		mov	 edx, OFFSET sceneIntro18
+ 0000052F  E8 00000000 E		call WriteString
+
+					; display prompt with different doors for the user to choose from
+ 00000534  BA 000014C6 R		mov	 edx, OFFSET scenePrompt18
+ 00000539  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 0000053E  E8 00000000 E		call ReadInt
+ 00000543  A3 00000004 R		mov choice, eax
+ 00000548  83 3D 00000004 R		cmp choice, 2
+	   02
+ 0000054F  7C 04				jl Rm375
+ 00000551  74 09				je Rm425
+ 00000553  7F 0E				jg Rm475
+
+ 00000555			Rm375:
+ 00000555  E8 00000011			call sceneNineteen
+ 0000055A  EB 0E			jmp endSceneEighteen
+
+ 0000055C			Rm425:
+ 0000055C  E8 00000033			call sceneTwenty
+ 00000561  EB 07			jmp endSceneEighteen
+
+ 00000563			Rm475:
+ 00000563  E8 0000004B			call sceneTwentyOne
+ 00000568  EB 00			jmp endSceneEighteen
+
+ 0000056A			endSceneEighteen:
+
+ 0000056A  C3			ret
+ 0000056B			sceneEighteen endp
+				;--------------------------end of sceneEighteen------------------------------
+
+				;-----------------------------sceneNineteen----------------------------------
+				; this procedure informs the user that they have reached ENDING ONE
+
+ 0000056B			sceneNineteen proc
+
+ 0000056B  E8 00000000 E		call Crlf
+
+					; display message announcing the room the user has discovered
+ 00000570  BA 0000150F R		mov	 edx, OFFSET sceneIntro19
+ 00000575  E8 00000000 E		call WriteString
+
+					; display message announcing the detention monitor has spotted the user
+ 0000057A  BA 000012A8 R		mov	 edx, OFFSET scenePrompt16
+ 0000057F  E8 00000000 E		call WriteString
+
+					; display message explaining ENDING ONE
+ 00000584  BA 000015B1 R		mov	 edx, OFFSET endingOne
+ 00000589  E8 00000000 E		call WriteString
+ 0000058E  E8 00000327			call endGame
+
+ 00000593  C3			ret
+ 00000594			sceneNineteen endp
+				;--------------------------end of sceneNineteen------------------------------
+
+				;-----------------------------sceneTwenty----------------------------------
+				; this procedure informs the user that their glaring made the librarian uncomfortable enough to reveal the secret
+
+ 00000594			sceneTwenty proc
+
+ 00000594  E8 00000000 E		call Crlf
+
+					; display message announcing the room the user has discovered
+ 00000599  BA 00001648 R		mov	 edx, OFFSET sceneIntro20
+ 0000059E  E8 00000000 E		call WriteString
+
+					; display message explaining contents of supply closet
+ 000005A3  BA 00001688 R		mov	 edx, OFFSET scenePrompt20
+ 000005A8  E8 00000000 E		call WriteString
+
+					; send user back to shady corridor
+ 000005AD  E8 FFFFFF73			call sceneEighteen
+
+ 000005B2  C3			ret
+ 000005B3			sceneTwenty endp
+				;--------------------------end of sceneTwenty------------------------------
+
+				;-----------------------------sceneTwentyOne----------------------------------
+				; this procedure allows the user to enter a code into the keypad of the staff lounge
+
+ 000005B3			sceneTwentyOne proc
+
+ 000005B3  E8 00000000 E		call Crlf
+
+					; display message explaining that the door to the lounge is locked
+ 000005B8  BA 000016FC R		mov	 edx, OFFSET sceneIntro21
+ 000005BD  E8 00000000 E		call WriteString
+
+					; display prompt with different keypad combinations for the user to choose from
+ 000005C2  BA 0000174A R		mov	 edx, OFFSET scenePrompt21
+ 000005C7  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 000005CC  E8 00000000 E		call ReadInt
+ 000005D1  A3 00000004 R		mov choice, eax
+ 000005D6  83 3D 00000004 R		cmp choice, 1
+	   01
+ 000005DD  74 14				je Code2635
+ 000005DF  83 3D 00000004 R		cmp choice, 2
+	   02
+ 000005E6  74 12				je Code2365
+ 000005E8  83 3D 00000004 R		cmp choice, 3
+	   03
+ 000005EF  74 10				je Code2536
+ 000005F1  EB 15				jmp Code2356
+
+ 000005F3			Code2635:
+ 000005F3  E8 00000018			call sceneTwentyTwo
+ 000005F8  EB 15			jmp endSceneTwentyOne
+
+ 000005FA			Code2365:
+ 000005FA  E8 00000011			call sceneTwentyTwo
+ 000005FF  EB 0E			jmp endSceneTwentyOne
+
+ 00000601			Code2536:
+ 00000601  E8 0000007B			call sceneTwentyFour
+ 00000606  EB 07			jmp endSceneTwentyOne
+
+ 00000608			Code2356:
+ 00000608  E8 00000003			call sceneTwentyTwo
+ 0000060D  EB 00			jmp endSceneTwentyOne
+
+ 0000060F			endSceneTwentyOne:
+
+ 0000060F  C3			ret
+ 00000610			sceneTwentyOne endp
+				;--------------------------end of sceneTwentyOne------------------------------
+
+				;-----------------------------sceneTwentyTwo----------------------------------
+				; this procedure informs the user they selected the wrong keypad combination and that they only have two attempts
+
+ 00000610			sceneTwentyTwo proc
+
+ 00000610  E8 00000000 E		call Crlf
+
+					; display message announcing the keypad combination the user entered was incorrect
+ 00000615  BA 000017C4 R		mov	 edx, OFFSET sceneIntro22
+ 0000061A  E8 00000000 E		call WriteString
+
+					; outcome of scene will depend on whether or not the user has already attempted an incorrect combination once before
+ 0000061F  A1 00000024 R		mov eax, secondAttempt
+ 00000624  83 F8 00			cmp eax, 0
+ 00000627  74 02				je FirstAttempt
+ 00000629  7F 1B				jg AlreadyAttempted
+
+ 0000062B			FirstAttempt:
+					; display message announcing that the user has one more attempt before an alarm goes off
+ 0000062B  C7 05 00000024 R		mov secondAttempt, 1
+	   00000001
+ 00000635  BA 000017F6 R		mov	edx, OFFSET scenePrompt22_0
+ 0000063A  E8 00000000 E		call WriteString
+
+					; send user back to previous scene (sceneTwentyOne)
+ 0000063F  E8 FFFFFF6F			call sceneTwentyOne
+ 00000644  EB 11			jmp endSceneTwentyTwo
+
+ 00000646			AlreadyAttempted:
+					; display message announcing that the alarm has gone off and the principal caught them
+ 00000646  BA 0000184E R		mov	edx, OFFSET scenePrompt22_1
+ 0000064B  E8 00000000 E		call WriteString
+
+					; send user to scene with ENDING TWO (sceneTwentyThree)
+ 00000650  E8 00000003			call sceneTwentyThree
+ 00000655  EB 00			jmp endSceneTwentyTwo
+
+ 00000657			endSceneTwentyTwo:
+
+ 00000657  C3			ret
+ 00000658			sceneTwentyTwo endp
+				;--------------------------end of sceneTwentyTwo------------------------------
+
+				;-----------------------------sceneTwentyThree----------------------------------
+				; this procedure informs the user that they have reached ENDING TWO
+
+ 00000658			sceneTwentyThree proc
+
+ 00000658  E8 00000000 E		call Crlf
+
+					; display message announcing that the principal caught them trying to break into the staff lounge
+ 0000065D  BA 000018A4 R		mov	 edx, OFFSET sceneIntro23
+ 00000662  E8 00000000 E		call WriteString
+
+					; display message announcing that the principal stills believes the user vandalized his car
+ 00000667  BA 000018EA R		mov	 edx, OFFSET scenePrompt23
+ 0000066C  E8 00000000 E		call WriteString
+
+					; display message explaining ENDING TWO
+ 00000671  BA 0000196F R		mov	 edx, OFFSET endingTwo
+ 00000676  E8 00000000 E		call WriteString
+ 0000067B  E8 0000023A			call endGame
+
+ 00000680  C3			ret
+ 00000681			sceneTwentyThree endp
+				;--------------------------end of sceneTwentyThree------------------------------
+
+				;-----------------------------sceneTwentyFour----------------------------------
+				; this procedure allows the user to make a first impression on the principal after entering the staff lounge
+
+ 00000681			sceneTwentyFour proc
+
+ 00000681  E8 00000000 E		call Crlf
+
+					; display message displaying the location of the principal
+ 00000686  BA 00001A1D R		mov	 edx, OFFSET sceneIntro24
+ 0000068B  E8 00000000 E		call WriteString
+
+					; display prompt with different things to say to the principal
+ 00000690  BA 00001AAC R		mov	 edx, OFFSET scenePrompt24
+ 00000695  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 0000069A  E8 00000000 E		call ReadInt
+ 0000069F  A3 00000004 R		mov choice, eax
+ 000006A4  83 3D 00000004 R		cmp choice, 1
+	   01
+ 000006AB  74 02				je Respectful24
+ 000006AD  7F 07				jg Disrespectful24
+
+ 000006AF			Respectful24:
+ 000006AF  E8 0000000A			call sceneTwentyFive
+ 000006B4  EB 07			jmp endSceneTwentyFour
+
+ 000006B6			Disrespectful24:
+ 000006B6  E8 000000F6			call sceneTwentyNine
+ 000006BB  EB 00			jmp endSceneTwentyFour
+
+ 000006BD			endSceneTwentyFour:
+
+ 000006BD  C3			ret
+ 000006BE			sceneTwentyFour endp
+				;--------------------------end of sceneTwentyFour------------------------------
+
+				;-----------------------------sceneTwentyFive----------------------------------
+				; this procedure allows the user to respond to the principal after approaching him respectfully
+
+ 000006BE			sceneTwentyFive proc
+
+ 000006BE  E8 00000000 E		call Crlf
+
+					; display message displaying the principal's response to the user's initial statement
+ 000006C3  BA 00001B09 R		mov	 edx, OFFSET sceneIntro25
+ 000006C8  E8 00000000 E		call WriteString
+
+					; display prompt with different things to say to the principal
+ 000006CD  BA 00001B61 R		mov	 edx, OFFSET scenePrompt25
+ 000006D2  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 000006D7  E8 00000000 E		call ReadInt
+ 000006DC  A3 00000004 R		mov choice, eax
+ 000006E1  83 3D 00000004 R		cmp choice, 1
+	   01
+ 000006E8  74 02				je Respectful25
+ 000006EA  7F 07				jg Disrespectful25
+
+ 000006EC			Respectful25:
+ 000006EC  E8 0000000A			call sceneTwentySix
+ 000006F1  EB 07			jmp endSceneTwentyFive
+
+ 000006F3			Disrespectful25:
+ 000006F3  E8 000000B9			call sceneTwentyNine
+ 000006F8  EB 00			jmp endSceneTwentyFive
+
+ 000006FA			endSceneTwentyFive:
+
+ 000006FA  C3			ret
+ 000006FB			sceneTwentyFive endp
+				;--------------------------end of sceneTwentyFive------------------------------
+
+				;-----------------------------sceneTwentySix----------------------------------
+				; this procedure determines how the principal responds to the user's claims of innocence after being approached respectfully
+
+ 000006FB			sceneTwentySix proc
+
+ 000006FB  E8 00000000 E		call Crlf
+
+					; display message informing the user that their respectful approach convinced the principal to hear them out
+ 00000700  BA 00001BF5 R		mov	 edx, OFFSET sceneIntro26
+ 00000705  E8 00000000 E		call WriteString
+
+					; outcome depends on whether or not the user has found evidence or has been busted
+ 0000070A  A1 00000020 R		mov eax, evidenceFound
+ 0000070F  8B 1D 0000001C R		mov ebx, busted
+ 00000715  83 F8 01			cmp eax, 1
+ 00000718  74 07				je GetEndingThree
+ 0000071A  83 FB 01			cmp ebx, 1
+ 0000071D  74 13				je GetEndingFour
+ 0000071F  EB 22				jmp startOver
+
+ 00000721			GetEndingThree:
+					; display prompt with explanation of principal's decision
+ 00000721  BA 00001C53 R		mov	 edx, OFFSET scenePrompt26_0
+ 00000726  E8 00000000 E		call WriteString
+
+ 0000072B  E8 0000002F			call sceneTwentySeven
+ 00000730  EB 2C			jmp endSceneTwentySix
+
+ 00000732			GetEndingFour:
+					; display prompt with explanation of principal's decision
+ 00000732  BA 00001CAF R		mov	 edx, OFFSET scenePrompt26_1
+ 00000737  E8 00000000 E		call WriteString
+
+ 0000073C  E8 00000047			call sceneTwentyEight
+ 00000741  EB 1B			jmp endSceneTwentySix
+
+ 00000743			startOver:
+					; display prompt with explanation of principal's decision
+ 00000743  BA 00001D3A R		mov	 edx, OFFSET scenePrompt26_2
+ 00000748  E8 00000000 E		call WriteString
+
+ 0000074D  C7 05 00000000 R		mov sentBack, 1
+	   00000001
+ 00000757  E8 FFFFF8A4			call sceneOne
+ 0000075C  EB 00			jmp endSceneTwentySix
+
+ 0000075E			endSceneTwentySix:
+
+ 0000075E  C3			ret
+ 0000075F			sceneTwentySix endp
+				;--------------------------end of sceneTwentySix------------------------------
+
+				;-----------------------------sceneTwentySeven----------------------------------
+				; this procedure informs the user that they have reached ENDING THREE
+
+ 0000075F			sceneTwentySeven proc
+
+ 0000075F  E8 00000000 E		call Crlf
+
+					; display message announcing that the principal has released you from detention
+ 00000764  BA 00001DAC R		mov	 edx, OFFSET sceneIntro27
+ 00000769  E8 00000000 E		call WriteString
+
+					; display message announcing that the principal gave you snacks in return
+ 0000076E  BA 00001E16 R		mov	 edx, OFFSET scenePrompt27
+ 00000773  E8 00000000 E		call WriteString
+
+					; display message explaining ENDING THREE
+ 00000778  BA 00001E92 R		mov	 edx, OFFSET endingThree
+ 0000077D  E8 00000000 E		call WriteString
+ 00000782  E8 00000133			call endGame
+
+ 00000787  C3			ret
+ 00000788			sceneTwentySeven endp
+				;--------------------------end of sceneTwentySeven------------------------------
+
+				;-----------------------------sceneTwentyEight----------------------------------
+				; this procedure informs the user that they have reached ENDING FOUR
+
+ 00000788			sceneTwentyEight proc
+
+ 00000788  E8 00000000 E		call Crlf
+
+					; display message announcing that the principal has sent you back to detention
+ 0000078D  BA 00001F20 R		mov	 edx, OFFSET sceneIntro28
+ 00000792  E8 00000000 E		call WriteString
+
+					; display message announcing that the principal called your parents
+ 00000797  BA 00001FB5 R		mov	 edx, OFFSET scenePrompt28
+ 0000079C  E8 00000000 E		call WriteString
+
+					; display message explaining ENDING FOUR
+ 000007A1  BA 0000200A R		mov	 edx, OFFSET endingFour
+ 000007A6  E8 00000000 E		call WriteString
+ 000007AB  E8 0000010A			call endGame
+
+ 000007B0  C3			ret
+ 000007B1			sceneTwentyEight endp
+				;--------------------------end of sceneTwentyEight------------------------------
+
+				;-----------------------------sceneTwentyNine----------------------------------
+				; this procedure allows the user to begin navigating the first fork in the hallway while being chased
+
+ 000007B1			sceneTwentyNine proc
+
+ 000007B1  E8 00000000 E		call Crlf
+
+					; display message displaying the principal's response to the user's disprespectful language
+ 000007B6  BA 0000209C R		mov	 edx, OFFSET sceneIntro29
+ 000007BB  E8 00000000 E		call WriteString
+
+					; display prompt with two different directions the user can take
+ 000007C0  BA 00002132 R		mov	 edx, OFFSET scenePrompt29
+ 000007C5  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 000007CA  E8 00000000 E		call ReadInt
+ 000007CF  A3 00000004 R		mov choice, eax
+ 000007D4  83 3D 00000004 R		cmp choice, 1
+	   01
+ 000007DB  74 02				je Right29
+ 000007DD  7F 07				jg Left29
+
+ 000007DF			Right29:
+ 000007DF  E8 0000000A			call sceneThirty
+ 000007E4  EB 07			jmp endSceneTwentyNine
+
+ 000007E6			Left29:
+ 000007E6  E8 0000002C			call sceneThirtyOne
+ 000007EB  EB 00			jmp endSceneTwentyNine
+
+ 000007ED			endSceneTwentyNine:
+
+ 000007ED  C3			ret
+ 000007EE			sceneTwentyNine endp
+				;--------------------------end of sceneTwentyNine------------------------------
+
+				;-----------------------------sceneThirty----------------------------------
+				; this procedure informs the user that they have reached ENDING FIVE
+
+ 000007EE			sceneThirty proc
+
+ 000007EE  E8 00000000 E		call Crlf
+
+					; display message announcing that the user has encountered a dead end
+ 000007F3  BA 000021D6 R		mov	 edx, OFFSET sceneIntro30
+ 000007F8  E8 00000000 E		call WriteString
+
+					; display message announcing that the principal caught them
+ 000007FD  BA 0000225B R		mov	 edx, OFFSET scenePrompt30
+ 00000802  E8 00000000 E		call WriteString
+
+					; display message explaining ENDING FIVE 
+ 00000807  BA 0000228B R		mov	 edx, OFFSET endingFive
+ 0000080C  E8 00000000 E		call WriteString
+ 00000811  E8 000000A4			call endGame
+
+ 00000816  C3			ret
+ 00000817			sceneThirty endp
+				;--------------------------end of sceneThirty------------------------------
+
+				;-----------------------------sceneThirtyOne----------------------------------
+				; this procedure allows the user to navigate the second fork in the hallway while being chased
+
+ 00000817			sceneThirtyOne proc
+
+ 00000817  E8 00000000 E		call Crlf
+
+					; display message announcing the second fork in the road
+ 0000081C  BA 0000233C R		mov	 edx, OFFSET sceneIntro31
+ 00000821  E8 00000000 E		call WriteString
+
+					; display prompt with two different directions the user can take
+ 00000826  BA 00002399 R		mov	 edx, OFFSET scenePrompt31
+ 0000082B  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 00000830  E8 00000000 E		call ReadInt
+ 00000835  A3 00000004 R		mov choice, eax
+ 0000083A  83 3D 00000004 R		cmp choice, 1
+	   01
+ 00000841  74 02				je Right31
+ 00000843  7F 07				jg Left31
+
+ 00000845			Right31:
+ 00000845  E8 0000000A			call sceneThirtyTwo
+ 0000084A  EB 07			jmp endSceneThirtyOne
+
+ 0000084C			Left31:
+ 0000084C  E8 FFFFFF9D			call sceneThirty
+ 00000851  EB 00			jmp endSceneThirtyOne
+
+ 00000853			endSceneThirtyOne:
+
+ 00000853  C3			ret
+ 00000854			sceneThirtyOne endp
+				;--------------------------end of sceneThirtyOne------------------------------
+
+				;-----------------------------sceneThirtyTwo----------------------------------
+				; this procedure allows the user to navigate the last fork in the hallway while being chased
+
+ 00000854			sceneThirtyTwo proc
+
+ 00000854  E8 00000000 E		call Crlf
+
+					; display message announcing the third fork in the road
+ 00000859  BA 000023C7 R		mov	 edx, OFFSET sceneIntro32
+ 0000085E  E8 00000000 E		call WriteString
+
+					; display prompt with two different directions the user can take
+ 00000863  BA 00002427 R		mov	 edx, OFFSET scenePrompt32
+ 00000868  E8 00000000 E		call WriteString
+
+					; process user's choice and send them to the appropriate scene
+ 0000086D  E8 00000000 E		call ReadInt
+ 00000872  A3 00000004 R		mov choice, eax
+ 00000877  83 3D 00000004 R		cmp choice, 1
+	   01
+ 0000087E  74 02				je Right32
+ 00000880  7F 07				jg Left32
+
+ 00000882			Right32:
+ 00000882  E8 FFFFFF67			call sceneThirty
+ 00000887  EB 07			jmp endSceneThirtyTwo
+
+ 00000889			Left32:
+ 00000889  E8 00000003			call sceneThirtyThree
+ 0000088E  EB 00			jmp endSceneThirtyTwo
+
+ 00000890			endSceneThirtyTwo:
+
+ 00000890  C3			ret
+ 00000891			sceneThirtyTwo endp
+				;--------------------------end of sceneThirtyTwo------------------------------
+
+				;-----------------------------sceneThirtyThree----------------------------------
+				; this procedure informs the user that they have reached ENDING SIX
+
+ 00000891			sceneThirtyThree proc
+
+ 00000891  E8 00000000 E		call Crlf
+
+					; display message announcing that the user has escaped from school
+ 00000896  BA 00002474 R		mov	 edx, OFFSET sceneIntro33
+ 0000089B  E8 00000000 E		call WriteString
+
+					; display message announcing that the principal lost his breath
+ 000008A0  BA 0000251E R		mov	 edx, OFFSET scenePrompt33
+ 000008A5  E8 00000000 E		call WriteString
+
+					; display message explaining ENDING SIX 
+ 000008AA  BA 00002578 R		mov	 edx, OFFSET endingSix
+ 000008AF  E8 00000000 E		call WriteString
+ 000008B4  E8 00000001			call endGame
+
+ 000008B9  C3			ret
+ 000008BA			sceneThirtyThree endp
+				;--------------------------end of sceneThirtyThree------------------------------
+
+				;-----------------------------endGame----------------------------------
+				; this procedure informs the user that they have finished the game
+
+ 000008BA			endGame proc
+
+ 000008BA  E8 00000000 E		call Crlf
+
+					; display message announcing that the user has finished the game
+ 000008BF  BA 0000020F R		mov	 edx, OFFSET gameOverMessage
+ 000008C4  E8 00000000 E		call WriteString
+
+ 000008C9  C3			ret
+ 000008CA			endGame endp
+				;--------------------------end of endGame------------------------------
+
+
+ 000008CA			main PROC
+ 000008CA  E8 00000000 E		call Clrscr
+
+					; display welcome message introducing the game
+ 000008CF  BA 00000028 R		mov	edx, OFFSET welcomeMessage
+ 000008D4  E8 00000000 E		call WriteString
+
+					; display welcome message explaining the game
+ 000008D9  BA 00000047 R		mov	edx, OFFSET introMessage1
+ 000008DE  E8 00000000 E		call WriteString
+ 000008E3  BA 000000CA R		mov	edx, OFFSET introMessage2
+ 000008E8  E8 00000000 E		call WriteString
+ 000008ED  BA 00000127 R		mov	edx, OFFSET introMessage3
+ 000008F2  E8 00000000 E		call WriteString
+
+					; ask user if they are ready to begin the game
+ 000008F7  BA 000001A6 R		mov	edx, OFFSET readyPrompt
+ 000008FC  E8 00000000 E		call WriteString
+
+					; collect and respond to user input
+ 00000901  E8 00000000 E		call ReadInt
+ 00000906  A3 00000004 R		mov choice, eax
+ 0000090B  83 3D 00000004 R		cmp choice, 1
+	   01
+ 00000912  74 02				je StartGame
+ 00000914  EB 07				jmp ComeBack
+
+ 00000916			StartGame:
+ 00000916  E8 FFFFF6E5			call sceneOne
+ 0000091B  EB 0C			jmp endMain
+
+ 0000091D			ComeBack:
+ 0000091D  BA 000001D3 R		mov	edx, OFFSET restartMessage
+ 00000922  E8 00000000 E		call WriteString
+ 00000927  EB 00			jmp endMain
+
+ 00000929			endMain:
+
+
+				exit
+ 00000929  6A 00	   *	    push   +000000000h
+ 0000092B  E8 00000000 E   *	    call   ExitProcess
+ 00000930			main ENDP
+
+				END main
+Microsoft (R) Macro Assembler Version 14.12.25830.2	    08/05/25 11:40:17
+"Final Project | "Detention Escape			     Symbols 2 - 1
+
+
+
+
+Structures and Unions:
+
+                N a m e                  Size
+                                         Offset      Type
+
+CONSOLE_CURSOR_INFO  . . . . . .	 00000008
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  bVisible . . . . . . . . . . .	 00000004	 DWord
+CONSOLE_SCREEN_BUFFER_INFO . . .	 00000016
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCursorPosition . . . . . . .	 00000004	 DWord
+  wAttributes  . . . . . . . . .	 00000008	 Word
+  srWindow . . . . . . . . . . .	 0000000A	 QWord
+  dwMaximumWindowSize  . . . . .	 00000012	 DWord
+COORD  . . . . . . . . . . . . .	 00000004
+  X  . . . . . . . . . . . . . .	 00000000	 Word
+  Y  . . . . . . . . . . . . . .	 00000002	 Word
+FILETIME . . . . . . . . . . . .	 00000008
+  loDateTime . . . . . . . . . .	 00000000	 DWord
+  hiDateTime . . . . . . . . . .	 00000004	 DWord
+FOCUS_EVENT_RECORD . . . . . . .	 00000004
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+FPU_ENVIRON  . . . . . . . . . .	 0000001C
+  controlWord  . . . . . . . . .	 00000000	 Word
+  statusWord . . . . . . . . . .	 00000004	 Word
+  tagWord  . . . . . . . . . . .	 00000008	 Word
+  instrPointerOffset . . . . . .	 0000000C	 DWord
+  instrPointerSelector . . . . .	 00000010	 DWord
+  operandPointerOffset . . . . .	 00000014	 DWord
+  operandPointerSelector . . . .	 00000018	 Word
+INPUT_RECORD . . . . . . . . . .	 00000014
+  EventType  . . . . . . . . . .	 00000000	 Word
+  Event  . . . . . . . . . . . .	 00000004	 XmmWord
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+KEY_EVENT_RECORD . . . . . . . .	 00000010
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+MENU_EVENT_RECORD  . . . . . . .	 00000004
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+MOUSE_EVENT_RECORD . . . . . . .	 00000010
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
+SMALL_RECT . . . . . . . . . . .	 00000008
+  Left . . . . . . . . . . . . .	 00000000	 Word
+  Top  . . . . . . . . . . . . .	 00000002	 Word
+  Right  . . . . . . . . . . . .	 00000004	 Word
+  Bottom . . . . . . . . . . . .	 00000006	 Word
+SYSTEMTIME . . . . . . . . . . .	 00000010
+  wYear  . . . . . . . . . . . .	 00000000	 Word
+  wMonth . . . . . . . . . . . .	 00000002	 Word
+  wDayOfWeek . . . . . . . . . .	 00000004	 Word
+  wDay . . . . . . . . . . . . .	 00000006	 Word
+  wHour  . . . . . . . . . . . .	 00000008	 Word
+  wMinute  . . . . . . . . . . .	 0000000A	 Word
+  wSecond  . . . . . . . . . . .	 0000000C	 Word
+  wMilliseconds  . . . . . . . .	 0000000E	 Word
+WINDOW_BUFFER_SIZE_RECORD  . . .	 00000004
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+FLAT . . . . . . . . . . . . . .	GROUP
+STACK  . . . . . . . . . . . . .	32 Bit	 00001000 Para	  Stack	  'STACK'	 
+_DATA  . . . . . . . . . . . . .	32 Bit	 00002646 Para	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00000930 Para	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+CloseFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CloseHandle  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Delay  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpMem  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpRegs . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToSystemTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FlushConsoleInputBuffer  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FormatMessageA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandLineA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandTail . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCP . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleScreenBufferInfo . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetDateTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetFileTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetKeyState  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLastError . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMaxXY . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMseconds  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetNumberOfConsoleInputEvents  .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetProcessHeap . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetStdHandle . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetSystemTime  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTickCount . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Gotoxy . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapAlloc  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapCreate . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapDestroy  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapFree . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapSize . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+IsDigit  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+LocalFree  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MessageBoxA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBoxAsk  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBox . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+OpenInputFile  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseDecimal32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseInteger32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Random32 . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+RandomRange  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Randomize  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadChar . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleA . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadDec  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFile . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFloat  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFromFile . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadHex  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadInt  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKeyFlush . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKey  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadString . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorPosition . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleScreenBufferSize . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTextAttribute  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTitleA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleWindowInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetFilePointer . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ShowFPUStack . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Sleep  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+StrLength  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_compare  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_copy . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_length . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_trim . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteBinB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteBin . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteChar  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleA  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputAttribute  . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputCharacterA . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteDec . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFloat . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHexB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHex . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteInt . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrameName  . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+endGame  . . . . . . . . . . . .	P Near	 000008BA _TEXT	Length= 00000010 Public STDCALL
+main . . . . . . . . . . . . . .	P Near	 000008CA _TEXT	Length= 00000066 Public STDCALL
+  StartGame  . . . . . . . . . .	L Near	 00000916 _TEXT	
+  ComeBack . . . . . . . . . . .	L Near	 0000091D _TEXT	
+  endMain  . . . . . . . . . . .	L Near	 00000929 _TEXT	
+printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+sceneEighteen  . . . . . . . . .	P Near	 00000525 _TEXT	Length= 00000046 Public STDCALL
+  Rm375  . . . . . . . . . . . .	L Near	 00000555 _TEXT	
+  Rm425  . . . . . . . . . . . .	L Near	 0000055C _TEXT	
+  Rm475  . . . . . . . . . . . .	L Near	 00000563 _TEXT	
+  endSceneEighteen . . . . . . .	L Near	 0000056A _TEXT	
+sceneEight . . . . . . . . . . .	P Near	 00000292 _TEXT	Length= 00000052 Public STDCALL
+  ReceptionistBusted . . . . . .	L Near	 000002AD _TEXT	
+  ReceptionistAllowed  . . . . .	L Near	 000002D2 _TEXT	
+  endSceneEight  . . . . . . . .	L Near	 000002E3 _TEXT	
+sceneEleven  . . . . . . . . . .	P Near	 00000353 _TEXT	Length= 00000033 Public STDCALL
+sceneFifteen . . . . . . . . . .	P Near	 00000477 _TEXT	Length= 00000033 Public STDCALL
+sceneFive  . . . . . . . . . . .	P Near	 000001B5 _TEXT	Length= 00000052 Public STDCALL
+  JanitorBusted  . . . . . . . .	L Near	 000001D0 _TEXT	
+  JanitorEnter . . . . . . . . .	L Near	 000001F5 _TEXT	
+  endSceneFive . . . . . . . . .	L Near	 00000206 _TEXT	
+sceneFourteen  . . . . . . . . .	P Near	 00000431 _TEXT	Length= 00000046 Public STDCALL
+  Plead  . . . . . . . . . . . .	L Near	 00000461 _TEXT	
+  Glare  . . . . . . . . . . . .	L Near	 00000468 _TEXT	
+  Hallway14  . . . . . . . . . .	L Near	 0000046F _TEXT	
+  endSceneFourteen . . . . . . .	L Near	 00000476 _TEXT	
+sceneFour  . . . . . . . . . . .	P Near	 000000BC _TEXT	Length= 000000F9 Public STDCALL
+  NoSecret . . . . . . . . . . .	L Near	 000000D7 _TEXT	
+  JanitorNo  . . . . . . . . . .	L Near	 00000111 _TEXT	
+  CafeteriaNo  . . . . . . . . .	L Near	 0000011B _TEXT	
+  NurseNo  . . . . . . . . . . .	L Near	 00000125 _TEXT	
+  PrincipalNo  . . . . . . . . .	L Near	 0000012F _TEXT	
+  LibraryNo  . . . . . . . . . .	L Near	 00000136 _TEXT	
+  YesSecret  . . . . . . . . . .	L Near	 0000013D _TEXT	
+  JanitorYes . . . . . . . . . .	L Near	 0000018A _TEXT	
+  CafeteriaYes . . . . . . . . .	L Near	 00000191 _TEXT	
+  NurseYes . . . . . . . . . . .	L Near	 00000198 _TEXT	
+  PrincipalYes . . . . . . . . .	L Near	 0000019F _TEXT	
+  LibraryYes . . . . . . . . . .	L Near	 000001A6 _TEXT	
+  Concealed  . . . . . . . . . .	L Near	 000001AD _TEXT	
+  endSceneFour . . . . . . . . .	L Near	 000001B4 _TEXT	
+sceneNineteen  . . . . . . . . .	P Near	 0000056B _TEXT	Length= 00000029 Public STDCALL
+sceneNine  . . . . . . . . . . .	P Near	 000002E4 _TEXT	Length= 00000046 Public STDCALL
+  Shelf  . . . . . . . . . . . .	L Near	 00000314 _TEXT	
+  Toolbox  . . . . . . . . . . .	L Near	 0000031B _TEXT	
+  Cabinet  . . . . . . . . . . .	L Near	 00000322 _TEXT	
+  endSceneNine . . . . . . . . .	L Near	 00000329 _TEXT	
+sceneOne . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000060 Public STDCALL
+  BeginDialogue  . . . . . . . .	L Near	 00000011 _TEXT	
+  skipDialogue . . . . . . . . .	L Near	 0000001D _TEXT	
+  nextLine1  . . . . . . . . . .	L Near	 00000029 _TEXT	
+  Desk . . . . . . . . . . . . .	L Near	 0000004A _TEXT	
+  Window . . . . . . . . . . . .	L Near	 00000051 _TEXT	
+  Distract . . . . . . . . . . .	L Near	 00000058 _TEXT	
+  endSceneOne  . . . . . . . . .	L Near	 0000005F _TEXT	
+sceneSeventeen . . . . . . . . .	P Near	 000004D3 _TEXT	Length= 00000052 Public STDCALL
+  ConcealedBusted  . . . . . . .	L Near	 000004EE _TEXT	
+  ConcealedEnter . . . . . . . .	L Near	 00000513 _TEXT	
+  endSceneSeventeen  . . . . . .	L Near	 00000524 _TEXT	
+sceneSeven . . . . . . . . . . .	P Near	 00000230 _TEXT	Length= 00000062 Public STDCALL
+  NurseBusted  . . . . . . . . .	L Near	 00000251 _TEXT	
+  NursePass  . . . . . . . . . .	L Near	 00000276 _TEXT	
+  endSceneSeven  . . . . . . . .	L Near	 00000291 _TEXT	
+sceneSixteen . . . . . . . . . .	P Near	 000004AA _TEXT	Length= 00000029 Public STDCALL
+sceneSix . . . . . . . . . . . .	P Near	 00000207 _TEXT	Length= 00000029 Public STDCALL
+sceneTen . . . . . . . . . . . .	P Near	 0000032A _TEXT	Length= 00000029 Public STDCALL
+sceneThirteen  . . . . . . . . .	P Near	 000003B9 _TEXT	Length= 00000078 Public STDCALL
+  LibrarianBusted  . . . . . . .	L Near	 000003D4 _TEXT	
+  LibrarianConvo . . . . . . . .	L Near	 000003F9 _TEXT	
+  Ask  . . . . . . . . . . . . .	L Near	 00000422 _TEXT	
+  Hallway13  . . . . . . . . . .	L Near	 00000429 _TEXT	
+  endSceneThirteen . . . . . . .	L Near	 00000430 _TEXT	
+sceneThirtyOne . . . . . . . . .	P Near	 00000817 _TEXT	Length= 0000003D Public STDCALL
+  Right31  . . . . . . . . . . .	L Near	 00000845 _TEXT	
+  Left31 . . . . . . . . . . . .	L Near	 0000084C _TEXT	
+  endSceneThirtyOne  . . . . . .	L Near	 00000853 _TEXT	
+sceneThirtyThree . . . . . . . .	P Near	 00000891 _TEXT	Length= 00000029 Public STDCALL
+sceneThirtyTwo . . . . . . . . .	P Near	 00000854 _TEXT	Length= 0000003D Public STDCALL
+  Right32  . . . . . . . . . . .	L Near	 00000882 _TEXT	
+  Left32 . . . . . . . . . . . .	L Near	 00000889 _TEXT	
+  endSceneThirtyTwo  . . . . . .	L Near	 00000890 _TEXT	
+sceneThirty  . . . . . . . . . .	P Near	 000007EE _TEXT	Length= 00000029 Public STDCALL
+sceneThree . . . . . . . . . . .	P Near	 00000093 _TEXT	Length= 00000029 Public STDCALL
+sceneTwelve  . . . . . . . . . .	P Near	 00000386 _TEXT	Length= 00000033 Public STDCALL
+sceneTwentyEight . . . . . . . .	P Near	 00000788 _TEXT	Length= 00000029 Public STDCALL
+sceneTwentyFive  . . . . . . . .	P Near	 000006BE _TEXT	Length= 0000003D Public STDCALL
+  Respectful25 . . . . . . . . .	L Near	 000006EC _TEXT	
+  Disrespectful25  . . . . . . .	L Near	 000006F3 _TEXT	
+  endSceneTwentyFive . . . . . .	L Near	 000006FA _TEXT	
+sceneTwentyFour  . . . . . . . .	P Near	 00000681 _TEXT	Length= 0000003D Public STDCALL
+  Respectful24 . . . . . . . . .	L Near	 000006AF _TEXT	
+  Disrespectful24  . . . . . . .	L Near	 000006B6 _TEXT	
+  endSceneTwentyFour . . . . . .	L Near	 000006BD _TEXT	
+sceneTwentyNine  . . . . . . . .	P Near	 000007B1 _TEXT	Length= 0000003D Public STDCALL
+  Right29  . . . . . . . . . . .	L Near	 000007DF _TEXT	
+  Left29 . . . . . . . . . . . .	L Near	 000007E6 _TEXT	
+  endSceneTwentyNine . . . . . .	L Near	 000007ED _TEXT	
+sceneTwentyOne . . . . . . . . .	P Near	 000005B3 _TEXT	Length= 0000005D Public STDCALL
+  Code2635 . . . . . . . . . . .	L Near	 000005F3 _TEXT	
+  Code2365 . . . . . . . . . . .	L Near	 000005FA _TEXT	
+  Code2536 . . . . . . . . . . .	L Near	 00000601 _TEXT	
+  Code2356 . . . . . . . . . . .	L Near	 00000608 _TEXT	
+  endSceneTwentyOne  . . . . . .	L Near	 0000060F _TEXT	
+sceneTwentySeven . . . . . . . .	P Near	 0000075F _TEXT	Length= 00000029 Public STDCALL
+sceneTwentySix . . . . . . . . .	P Near	 000006FB _TEXT	Length= 00000064 Public STDCALL
+  GetEndingThree . . . . . . . .	L Near	 00000721 _TEXT	
+  GetEndingFour  . . . . . . . .	L Near	 00000732 _TEXT	
+  startOver  . . . . . . . . . .	L Near	 00000743 _TEXT	
+  endSceneTwentySix  . . . . . .	L Near	 0000075E _TEXT	
+sceneTwentyThree . . . . . . . .	P Near	 00000658 _TEXT	Length= 00000029 Public STDCALL
+sceneTwentyTwo . . . . . . . . .	P Near	 00000610 _TEXT	Length= 00000048 Public STDCALL
+  FirstAttempt . . . . . . . . .	L Near	 0000062B _TEXT	
+  AlreadyAttempted . . . . . . .	L Near	 00000646 _TEXT	
+  endSceneTwentyTwo  . . . . . .	L Near	 00000657 _TEXT	
+sceneTwenty  . . . . . . . . . .	P Near	 00000594 _TEXT	Length= 0000001F Public STDCALL
+sceneTwo . . . . . . . . . . . .	P Near	 00000060 _TEXT	Length= 00000033 Public STDCALL
+wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 00000000h   
+@DataSize  . . . . . . . . . . .	Number	 00000000h   
+@Interface . . . . . . . . . . .	Number	 00000003h   
+@Model . . . . . . . . . . . . .	Number	 00000007h   
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 FLAT
+@fardata?  . . . . . . . . . . .	Text   	 FLAT
+@fardata . . . . . . . . . . . .	Text   	 FLAT
+@stack . . . . . . . . . . . . .	Text   	 FLAT
+ALT_MASK . . . . . . . . . . . .	Number	 00000003h   
+CAPSLOCK_ON  . . . . . . . . . .	Number	 00000080h   
+CREATE_ALWAYS  . . . . . . . . .	Number	 00000002h   
+CREATE_NEW . . . . . . . . . . .	Number	 00000001h   
+CTRL_MASK  . . . . . . . . . . .	Number	 0000000Ch   
+CreateFile . . . . . . . . . . .	Text   	 CreateFileA
+DO_NOT_SHARE . . . . . . . . . .	Number	 00000000h   
+ENABLE_ECHO_INPUT  . . . . . . .	Number	 00000004h   
+ENABLE_LINE_INPUT  . . . . . . .	Number	 00000002h   
+ENABLE_MOUSE_INPUT . . . . . . .	Number	 00000010h   
+ENABLE_PROCESSED_INPUT . . . . .	Number	 00000001h   
+ENABLE_PROCESSED_OUTPUT  . . . .	Number	 00000001h   
+ENABLE_WINDOW_INPUT  . . . . . .	Number	 00000008h   
+ENABLE_WRAP_AT_EOL_OUTPUT  . . .	Number	 00000002h   
+ENHANCED_KEY . . . . . . . . . .	Number	 00000100h   
+FALSE  . . . . . . . . . . . . .	Number	 00000000h   
+FILE_APPEND_DATA . . . . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_ARCHIVE . . . . .	Number	 00000020h   
+FILE_ATTRIBUTE_COMPRESSED  . . .	Number	 00000800h   
+FILE_ATTRIBUTE_DEVICE  . . . . .	Number	 00000040h   
+FILE_ATTRIBUTE_DIRECTORY . . . .	Number	 00000010h   
+FILE_ATTRIBUTE_ENCRYPTED . . . .	Number	 00004000h   
+FILE_ATTRIBUTE_HIDDEN  . . . . .	Number	 00000002h   
+FILE_ATTRIBUTE_NORMAL  . . . . .	Number	 00000080h   
+FILE_ATTRIBUTE_NOT_CONTENT_INDEXED .	Number	 00002000h   
+FILE_ATTRIBUTE_OFFLINE . . . . .	Number	 00001000h   
+FILE_ATTRIBUTE_READONLY  . . . .	Number	 00000001h   
+FILE_ATTRIBUTE_REPARSE_POINT . .	Number	 00000400h   
+FILE_ATTRIBUTE_SPARSE_FILE . . .	Number	 00000200h   
+FILE_ATTRIBUTE_SYSTEM  . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_TEMPORARY . . . .	Number	 00000100h   
+FILE_BEGIN . . . . . . . . . . .	Number	 00000000h   
+FILE_CURRENT . . . . . . . . . .	Number	 00000001h   
+FILE_DELETE_CHILD  . . . . . . .	Number	 00000040h   
+FILE_END . . . . . . . . . . . .	Number	 00000002h   
+FILE_READ_DATA . . . . . . . . .	Number	 00000001h   
+FILE_SHARE_DELETE  . . . . . . .	Number	 00000004h   
+FILE_SHARE_READ  . . . . . . . .	Number	 00000001h   
+FILE_SHARE_WRITE . . . . . . . .	Number	 00000002h   
+FILE_WRITE_DATA  . . . . . . . .	Number	 00000002h   
+FOCUS_EVENT  . . . . . . . . . .	Number	 00000010h   
+FORMAT_MESSAGE_ALLOCATE_BUFFER .	Number	 00000100h   
+FORMAT_MESSAGE_FROM_SYSTEM . . .	Number	 00001000h   
+FormatMessage  . . . . . . . . .	Text   	 FormatMessageA
+GENERIC_ALL  . . . . . . . . . .	Number	 10000000h   
+GENERIC_EXECUTE  . . . . . . . .	Number	 20000000h   
+GENERIC_READ . . . . . . . . . .	Number	 -80000000h   
+GENERIC_WRITE  . . . . . . . . .	Number	 40000000h   
+GetCommandLine . . . . . . . . .	Text   	 GetCommandLineA
+HANDLE . . . . . . . . . . . . .	Text   	 DWORD
+HEAP_GENERATE_EXCEPTIONS . . . .	Number	 00000004h   
+HEAP_GROWABLE  . . . . . . . . .	Number	 00000002h   
+HEAP_NO_SERIALIZE  . . . . . . .	Number	 00000001h   
+HEAP_REALLOC_IN_PLACE_ONLY . . .	Number	 00000010h   
+HEAP_ZERO_MEMORY . . . . . . . .	Number	 00000008h   
+IDABORT  . . . . . . . . . . . .	Number	 00000003h   
+IDCANCEL . . . . . . . . . . . .	Number	 00000002h   
+IDCLOSE  . . . . . . . . . . . .	Number	 00000008h   
+IDCONTINUE . . . . . . . . . . .	Number	 0000000Bh   
+IDHELP . . . . . . . . . . . . .	Number	 00000009h   
+IDIGNORE . . . . . . . . . . . .	Number	 00000005h   
+IDNO . . . . . . . . . . . . . .	Number	 00000007h   
+IDOK . . . . . . . . . . . . . .	Number	 00000001h   
+IDRETRY  . . . . . . . . . . . .	Number	 00000004h   
+IDTIMEOUT  . . . . . . . . . . .	Number	 00007D00h   
+IDTRYAGAIN . . . . . . . . . . .	Number	 0000000Ah   
+IDYES  . . . . . . . . . . . . .	Number	 00000006h   
+INVALID_HANDLE_VALUE . . . . . .	Number	 -00000001h   
+KBDOWN_FLAG  . . . . . . . . . .	Number	 00000001h   
+KEY_EVENT  . . . . . . . . . . .	Number	 00000001h   
+KEY_MASKS  . . . . . . . . . . .	Number	 0000001Fh   
+LEFT_ALT_PRESSED . . . . . . . .	Number	 00000002h   
+LEFT_CTRL_PRESSED  . . . . . . .	Number	 00000008h   
+MB_ABORTRETRYIGNORE  . . . . . .	Number	 00000002h   
+MB_APPLMODAL . . . . . . . . . .	Number	 00000000h   
+MB_CANCELTRYCONTINUE . . . . . .	Number	 00000006h   
+MB_DEFBUTTON1  . . . . . . . . .	Number	 00000000h   
+MB_DEFBUTTON2  . . . . . . . . .	Number	 00000100h   
+MB_DEFBUTTON3  . . . . . . . . .	Number	 00000200h   
+MB_DEFBUTTON4  . . . . . . . . .	Number	 00000300h   
+MB_HELP  . . . . . . . . . . . .	Number	 00004000h   
+MB_ICONASTERISK  . . . . . . . .	Number	 00000040h   
+MB_ICONERROR . . . . . . . . . .	Number	 00000010h   
+MB_ICONEXCLAMATION . . . . . . .	Number	 00000030h   
+MB_ICONHAND  . . . . . . . . . .	Number	 00000010h   
+MB_ICONINFORMATION . . . . . . .	Number	 00000040h   
+MB_ICONQUESTION  . . . . . . . .	Number	 00000020h   
+MB_ICONSTOP  . . . . . . . . . .	Number	 00000010h   
+MB_ICONWARNING . . . . . . . . .	Number	 00000030h   
+MB_OKCANCEL  . . . . . . . . . .	Number	 00000001h   
+MB_OK  . . . . . . . . . . . . .	Number	 00000000h   
+MB_RETRYCANCEL . . . . . . . . .	Number	 00000005h   
+MB_SYSTEMMODAL . . . . . . . . .	Number	 00001000h   
+MB_TASKMODAL . . . . . . . . . .	Number	 00002000h   
+MB_USERICON  . . . . . . . . . .	Number	 00000080h   
+MB_YESNOCANCEL . . . . . . . . .	Number	 00000003h   
+MB_YESNO . . . . . . . . . . . .	Number	 00000004h   
+MENU_EVENT . . . . . . . . . . .	Number	 00000008h   
+MOUSE_EVENT  . . . . . . . . . .	Number	 00000002h   
+MessageBox . . . . . . . . . . .	Text   	 MessageBoxA
+NULL . . . . . . . . . . . . . .	Number	 00000000h   
+NUMLOCK_ON . . . . . . . . . . .	Number	 00000020h   
+OPEN_ALWAYS  . . . . . . . . . .	Number	 00000004h   
+OPEN_EXISTING  . . . . . . . . .	Number	 00000003h   
+PeekConsoleInput . . . . . . . .	Text   	 PeekConsoleInputA
+RIGHT_ALT_PRESSED  . . . . . . .	Number	 00000001h   
+RIGHT_CTRL_PRESSED . . . . . . .	Number	 00000004h   
+ReadConsoleInput . . . . . . . .	Text   	 ReadConsoleInputA
+ReadConsole  . . . . . . . . . .	Text   	 ReadConsoleA
+SCROLLLOCK_ON  . . . . . . . . .	Number	 00000040h   
+SHIFT_MASK . . . . . . . . . . .	Number	 00000010h   
+SHIFT_PRESSED  . . . . . . . . .	Number	 00000010h   
+STD_ERROR_HANDLE . . . . . . . .	Number	 -0000000Ch   
+STD_INPUT_HANDLE . . . . . . . .	Number	 -0000000Ah   
+STD_OUTPUT_HANDLE  . . . . . . .	Number	 -0000000Bh   
+SetConsoleTitle  . . . . . . . .	Text   	 SetConsoleTitleA
+TAB  . . . . . . . . . . . . . .	Number	 00000009h   
+TRUE . . . . . . . . . . . . . .	Number	 00000001h   
+TRUNCATE_EXISTING  . . . . . . .	Number	 00000005h   
+VK_11  . . . . . . . . . . . . .	Number	 000000BDh   
+VK_12  . . . . . . . . . . . . .	Number	 000000BBh   
+VK_ADD . . . . . . . . . . . . .	Number	 0000006Bh   
+VK_BACK  . . . . . . . . . . . .	Number	 00000008h   
+VK_CANCEL  . . . . . . . . . . .	Number	 00000003h   
+VK_CAPITAL . . . . . . . . . . .	Number	 00000014h   
+VK_CLEAR . . . . . . . . . . . .	Number	 0000000Ch   
+VK_CONTROL . . . . . . . . . . .	Number	 00000011h   
+VK_DECIMAL . . . . . . . . . . .	Number	 0000006Eh   
+VK_DELETE  . . . . . . . . . . .	Number	 0000002Eh   
+VK_DIVIDE  . . . . . . . . . . .	Number	 0000006Fh   
+VK_DOWN  . . . . . . . . . . . .	Number	 00000028h   
+VK_END . . . . . . . . . . . . .	Number	 00000023h   
+VK_ESCAPE  . . . . . . . . . . .	Number	 0000001Bh   
+VK_EXECUTE . . . . . . . . . . .	Number	 0000002Bh   
+VK_F10 . . . . . . . . . . . . .	Number	 00000079h   
+VK_F11 . . . . . . . . . . . . .	Number	 0000007Ah   
+VK_F12 . . . . . . . . . . . . .	Number	 0000007Bh   
+VK_F13 . . . . . . . . . . . . .	Number	 0000007Ch   
+VK_F14 . . . . . . . . . . . . .	Number	 0000007Dh   
+VK_F15 . . . . . . . . . . . . .	Number	 0000007Eh   
+VK_F16 . . . . . . . . . . . . .	Number	 0000007Fh   
+VK_F17 . . . . . . . . . . . . .	Number	 00000080h   
+VK_F18 . . . . . . . . . . . . .	Number	 00000081h   
+VK_F19 . . . . . . . . . . . . .	Number	 00000082h   
+VK_F1  . . . . . . . . . . . . .	Number	 00000070h   
+VK_F20 . . . . . . . . . . . . .	Number	 00000083h   
+VK_F21 . . . . . . . . . . . . .	Number	 00000084h   
+VK_F22 . . . . . . . . . . . . .	Number	 00000085h   
+VK_F23 . . . . . . . . . . . . .	Number	 00000086h   
+VK_F24 . . . . . . . . . . . . .	Number	 00000087h   
+VK_F2  . . . . . . . . . . . . .	Number	 00000071h   
+VK_F3  . . . . . . . . . . . . .	Number	 00000072h   
+VK_F4  . . . . . . . . . . . . .	Number	 00000073h   
+VK_F5  . . . . . . . . . . . . .	Number	 00000074h   
+VK_F6  . . . . . . . . . . . . .	Number	 00000075h   
+VK_F7  . . . . . . . . . . . . .	Number	 00000076h   
+VK_F8  . . . . . . . . . . . . .	Number	 00000077h   
+VK_F9  . . . . . . . . . . . . .	Number	 00000078h   
+VK_HELP  . . . . . . . . . . . .	Number	 0000002Fh   
+VK_HOME  . . . . . . . . . . . .	Number	 00000024h   
+VK_INSERT  . . . . . . . . . . .	Number	 0000002Dh   
+VK_LBUTTON . . . . . . . . . . .	Number	 00000001h   
+VK_LCONTROL  . . . . . . . . . .	Number	 000000A2h   
+VK_LEFT  . . . . . . . . . . . .	Number	 00000025h   
+VK_LMENU . . . . . . . . . . . .	Number	 000000A4h   
+VK_LSHIFT  . . . . . . . . . . .	Number	 000000A0h   
+VK_MENU  . . . . . . . . . . . .	Number	 00000012h   
+VK_MULTIPLY  . . . . . . . . . .	Number	 0000006Ah   
+VK_NEXT  . . . . . . . . . . . .	Number	 00000022h   
+VK_NUMLOCK . . . . . . . . . . .	Number	 00000090h   
+VK_NUMPAD0 . . . . . . . . . . .	Number	 00000060h   
+VK_NUMPAD1 . . . . . . . . . . .	Number	 00000061h   
+VK_NUMPAD2 . . . . . . . . . . .	Number	 00000062h   
+VK_NUMPAD3 . . . . . . . . . . .	Number	 00000063h   
+VK_NUMPAD4 . . . . . . . . . . .	Number	 00000064h   
+VK_NUMPAD5 . . . . . . . . . . .	Number	 00000065h   
+VK_NUMPAD6 . . . . . . . . . . .	Number	 00000066h   
+VK_NUMPAD7 . . . . . . . . . . .	Number	 00000067h   
+VK_NUMPAD8 . . . . . . . . . . .	Number	 00000068h   
+VK_NUMPAD9 . . . . . . . . . . .	Number	 00000069h   
+VK_PAUSE . . . . . . . . . . . .	Number	 00000013h   
+VK_PRINT . . . . . . . . . . . .	Number	 0000002Ah   
+VK_PRIOR . . . . . . . . . . . .	Number	 00000021h   
+VK_RBUTTON . . . . . . . . . . .	Number	 00000002h   
+VK_RCONTROL  . . . . . . . . . .	Number	 000000A3h   
+VK_RETURN  . . . . . . . . . . .	Number	 0000000Dh   
+VK_RIGHT . . . . . . . . . . . .	Number	 00000027h   
+VK_RMENU . . . . . . . . . . . .	Number	 000000A5h   
+VK_RSHIFT  . . . . . . . . . . .	Number	 000000A1h   
+VK_SCROLL  . . . . . . . . . . .	Number	 00000091h   
+VK_SEPARATER . . . . . . . . . .	Number	 0000006Ch   
+VK_SHIFT . . . . . . . . . . . .	Number	 00000010h   
+VK_SNAPSHOT  . . . . . . . . . .	Number	 0000002Ch   
+VK_SPACE . . . . . . . . . . . .	Number	 00000020h   
+VK_SUBTRACT  . . . . . . . . . .	Number	 0000006Dh   
+VK_TAB . . . . . . . . . . . . .	Number	 00000009h   
+VK_UP  . . . . . . . . . . . . .	Number	 00000026h   
+WINDOW_BUFFER_SIZE_EVENT . . . .	Number	 00000004h   
+WriteConsoleOutputCharacter  . .	Text   	 WriteConsoleOutputCharacterA
+WriteConsole . . . . . . . . . .	Text   	 WriteConsoleA
+black  . . . . . . . . . . . . .	Number	 00000000h   
+blue . . . . . . . . . . . . . .	Number	 00000001h   
+brown  . . . . . . . . . . . . .	Number	 00000006h   
+busted . . . . . . . . . . . . .	DWord	 0000001C _DATA	
+choice . . . . . . . . . . . . .	DWord	 00000004 _DATA	
+clueFound  . . . . . . . . . . .	DWord	 0000000C _DATA	
+cyan . . . . . . . . . . . . . .	Number	 00000003h   
+endingFive . . . . . . . . . . .	Byte	 0000228B _DATA	
+endingFour . . . . . . . . . . .	Byte	 0000200A _DATA	
+endingOne  . . . . . . . . . . .	Byte	 000015B1 _DATA	
+endingSix  . . . . . . . . . . .	Byte	 00002578 _DATA	
+endingThree  . . . . . . . . . .	Byte	 00001E92 _DATA	
+endingTwo  . . . . . . . . . . .	Byte	 0000196F _DATA	
+evidenceFound  . . . . . . . . .	DWord	 00000020 _DATA	
+exit . . . . . . . . . . . . . .	Text   	 INVOKE ExitProcess,0
+gameOverMessage  . . . . . . . .	Byte	 0000020F _DATA	
+gray . . . . . . . . . . . . . .	Number	 00000008h   
+green  . . . . . . . . . . . . .	Number	 00000002h   
+hallPass . . . . . . . . . . . .	DWord	 00000018 _DATA	
+hasBobbyPin  . . . . . . . . . .	DWord	 00000014 _DATA	
+introMessage1  . . . . . . . . .	Byte	 00000047 _DATA	
+introMessage2  . . . . . . . . .	Byte	 000000CA _DATA	
+introMessage3  . . . . . . . . .	Byte	 00000127 _DATA	
+lightBlue  . . . . . . . . . . .	Number	 00000009h   
+lightCyan  . . . . . . . . . . .	Number	 0000000Bh   
+lightGray  . . . . . . . . . . .	Number	 00000007h   
+lightGreen . . . . . . . . . . .	Number	 0000000Ah   
+lightMagenta . . . . . . . . . .	Number	 0000000Dh   
+lightRed . . . . . . . . . . . .	Number	 0000000Ch   
+magenta  . . . . . . . . . . . .	Number	 00000005h   
+readyPrompt  . . . . . . . . . .	Byte	 000001A6 _DATA	
+ready  . . . . . . . . . . . . .	DWord	 00000008 _DATA	
+red  . . . . . . . . . . . . . .	Number	 00000004h   
+restartMessage . . . . . . . . .	Byte	 000001D3 _DATA	
+sceneIntro10 . . . . . . . . . .	Byte	 00000BF8 _DATA	
+sceneIntro11 . . . . . . . . . .	Byte	 00000D6C _DATA	
+sceneIntro12 . . . . . . . . . .	Byte	 00000E02 _DATA	
+sceneIntro13 . . . . . . . . . .	Byte	 00000EA4 _DATA	
+sceneIntro14 . . . . . . . . . .	Byte	 00001081 _DATA	
+sceneIntro15 . . . . . . . . . .	Byte	 0000114D _DATA	
+sceneIntro16 . . . . . . . . . .	Byte	 0000122B _DATA	
+sceneIntro17 . . . . . . . . . .	Byte	 0000131C _DATA	
+sceneIntro18 . . . . . . . . . .	Byte	 0000146E _DATA	
+sceneIntro19 . . . . . . . . . .	Byte	 0000150F _DATA	
+sceneIntro1_0  . . . . . . . . .	Byte	 00000264 _DATA	
+sceneIntro1_1  . . . . . . . . .	Byte	 00000306 _DATA	
+sceneIntro20 . . . . . . . . . .	Byte	 00001648 _DATA	
+sceneIntro21 . . . . . . . . . .	Byte	 000016FC _DATA	
+sceneIntro22 . . . . . . . . . .	Byte	 000017C4 _DATA	
+sceneIntro23 . . . . . . . . . .	Byte	 000018A4 _DATA	
+sceneIntro24 . . . . . . . . . .	Byte	 00001A1D _DATA	
+sceneIntro25 . . . . . . . . . .	Byte	 00001B09 _DATA	
+sceneIntro26 . . . . . . . . . .	Byte	 00001BF5 _DATA	
+sceneIntro27 . . . . . . . . . .	Byte	 00001DAC _DATA	
+sceneIntro28 . . . . . . . . . .	Byte	 00001F20 _DATA	
+sceneIntro29 . . . . . . . . . .	Byte	 0000209C _DATA	
+sceneIntro2  . . . . . . . . . .	Byte	 0000039D _DATA	
+sceneIntro30 . . . . . . . . . .	Byte	 000021D6 _DATA	
+sceneIntro31 . . . . . . . . . .	Byte	 0000233C _DATA	
+sceneIntro32 . . . . . . . . . .	Byte	 000023C7 _DATA	
+sceneIntro33 . . . . . . . . . .	Byte	 00002474 _DATA	
+sceneIntro3  . . . . . . . . . .	Byte	 00000421 _DATA	
+sceneIntro4_0  . . . . . . . . .	Byte	 000004BF _DATA	
+sceneIntro4_1  . . . . . . . . .	Byte	 000004E5 _DATA	
+sceneIntro5  . . . . . . . . . .	Byte	 00000660 _DATA	
+sceneIntro6  . . . . . . . . . .	Byte	 000007A3 _DATA	
+sceneIntro7  . . . . . . . . . .	Byte	 00000826 _DATA	
+sceneIntro8  . . . . . . . . . .	Byte	 000009B5 _DATA	
+sceneIntro9  . . . . . . . . . .	Byte	 00000B3A _DATA	
+scenePrompt10  . . . . . . . . .	Byte	 00000CBD _DATA	
+scenePrompt11  . . . . . . . . .	Byte	 00000D99 _DATA	
+scenePrompt12  . . . . . . . . .	Byte	 00000E3B _DATA	
+scenePrompt13_0  . . . . . . . .	Byte	 00000F40 _DATA	
+scenePrompt13_1  . . . . . . . .	Byte	 00000FA8 _DATA	
+scenePrompt14  . . . . . . . . .	Byte	 000010FB _DATA	
+scenePrompt15  . . . . . . . . .	Byte	 000011C8 _DATA	
+scenePrompt16  . . . . . . . . .	Byte	 000012A8 _DATA	
+scenePrompt17_0  . . . . . . . .	Byte	 0000136C _DATA	
+scenePrompt17_1  . . . . . . . .	Byte	 000013E1 _DATA	
+scenePrompt18  . . . . . . . . .	Byte	 000014C6 _DATA	
+scenePrompt19  . . . . . . . . .	Byte	 00001553 _DATA	
+scenePrompt1 . . . . . . . . . .	Byte	 0000033A _DATA	
+scenePrompt20  . . . . . . . . .	Byte	 00001688 _DATA	
+scenePrompt21  . . . . . . . . .	Byte	 0000174A _DATA	
+scenePrompt22_0  . . . . . . . .	Byte	 000017F6 _DATA	
+scenePrompt22_1  . . . . . . . .	Byte	 0000184E _DATA	
+scenePrompt23  . . . . . . . . .	Byte	 000018EA _DATA	
+scenePrompt24  . . . . . . . . .	Byte	 00001AAC _DATA	
+scenePrompt25  . . . . . . . . .	Byte	 00001B61 _DATA	
+scenePrompt26_0  . . . . . . . .	Byte	 00001C53 _DATA	
+scenePrompt26_1  . . . . . . . .	Byte	 00001CAF _DATA	
+scenePrompt26_2  . . . . . . . .	Byte	 00001D3A _DATA	
+scenePrompt27  . . . . . . . . .	Byte	 00001E16 _DATA	
+scenePrompt28  . . . . . . . . .	Byte	 00001FB5 _DATA	
+scenePrompt29  . . . . . . . . .	Byte	 00002132 _DATA	
+scenePrompt2 . . . . . . . . . .	Byte	 0000040D _DATA	
+scenePrompt30  . . . . . . . . .	Byte	 0000225B _DATA	
+scenePrompt31  . . . . . . . . .	Byte	 00002399 _DATA	
+scenePrompt32  . . . . . . . . .	Byte	 00002427 _DATA	
+scenePrompt33  . . . . . . . . .	Byte	 0000251E _DATA	
+scenePrompt3 . . . . . . . . . .	Byte	 0000047A _DATA	
+scenePrompt4_0 . . . . . . . . .	Byte	 00000548 _DATA	
+scenePrompt4_1 . . . . . . . . .	Byte	 000005CA _DATA	
+scenePrompt5_0 . . . . . . . . .	Byte	 000006B2 _DATA	
+scenePrompt5_1 . . . . . . . . .	Byte	 0000071E _DATA	
+scenePrompt6 . . . . . . . . . .	Byte	 000007DE _DATA	
+scenePrompt7_0 . . . . . . . . .	Byte	 000008AA _DATA	
+scenePrompt7_1 . . . . . . . . .	Byte	 00000930 _DATA	
+scenePrompt8_0 . . . . . . . . .	Byte	 00000A32 _DATA	
+scenePrompt8_1 . . . . . . . . .	Byte	 00000AA9 _DATA	
+scenePrompt9 . . . . . . . . . .	Byte	 00000BA8 _DATA	
+secondAttempt  . . . . . . . . .	DWord	 00000024 _DATA	
+secretKnown  . . . . . . . . . .	DWord	 00000010 _DATA	
+sentBack . . . . . . . . . . . .	DWord	 00000000 _DATA	
+welcomeMessage . . . . . . . . .	Byte	 00000028 _DATA	
+white  . . . . . . . . . . . . .	Number	 0000000Fh   
+wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
+yellow . . . . . . . . . . . . .	Number	 0000000Eh   
+
+	   0 Warnings
+	   0 Errors
